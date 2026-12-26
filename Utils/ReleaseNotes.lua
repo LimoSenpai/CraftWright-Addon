@@ -83,7 +83,7 @@ local RELEASES = {
         { group = 'new',      id = 'patron',      icon = ICONS .. 'INV_Misc_Note_01' },
         { group = 'new',      id = 'patron_open', icon = ICONS .. 'INV_Scroll_03' },
         { group = 'new',      id = 'button_show', icon = ICONS .. 'INV_Misc_Spyglass_03' },
-        { group = 'new',      id = 'minimap',     icon = ICONS .. 'Trade_blacksmithing' },
+        { group = 'new',      id = 'minimap',     icon = MEDIA .. 'minimap.tga' },
         { group = 'improved', id = 'button_size' },
         { group = 'improved', id = 'attach' },
         { group = 'more',     id = 'game_12_1_7' },
