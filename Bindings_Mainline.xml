@@ -1,0 +1,17 @@
+<Bindings>
+  <Binding name="CRAFTWRIGHT_TOGGLE" category="CraftWright">
+    CraftwrightScannerMenu.PageButton:OnClick();
+  </Binding>
+  <Binding name="CRAFTWRIGHT_CONFIG_TOGGLE" category="CraftWright">
+    CraftwrightConfigPage:ToggleVisibility()
+  </Binding>
+  <Binding name="CRAFTWRIGHT_GREET_CURRENT_CUSTOMER" category="CraftWright">
+    CraftwrightScannerMenu.AlertBGButton:OnClick("LeftButton");
+  </Binding>
+  <Binding name="CRAFTWRIGHT_CHAT_CURRENT_CUSTOMER" category="CraftWright">
+    CraftwrightScannerMenu.AlertBGButton:OnClick("MiddleButton");
+  </Binding>
+  <Binding name="CRAFTWRIGHT_DISMISS_CURRENT_CUSTOMER" category="CraftWright">
+    CraftwrightScannerMenu.AlertBGButton:OnClick("RightButton");
+  </Binding>
+</Bindings>

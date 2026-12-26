@@ -1,0 +1,131 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+	<Script file="GeneralConfigPanel.lua" />
+
+	<Frame name="CraftwrightConfigHeaderTemplate" virtual="true">
+		<Size y="50" />
+		<Anchors>
+			<Anchor point="TOPLEFT" x="20" y="-10" />
+			<Anchor point="TOPRIGHT" x="-28" y="-10" />
+		</Anchors>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Title" inherits="GameFontHighlightLarge" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="TOPLEFT" />
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Summary" inherits="GameFontHighlightSmall" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" y="-5" />
+					</Anchors>
+					<Color r="0.65" g="0.65" b="0.65" />
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+
+	<Frame name="CraftwrightChatKeywordsTemplate" mixin="CraftwrightChatKeywordsMixin" setAllPoints="true" hidden="true" virtual="true">
+		<Frames>
+			<Frame parentKey="Header" inherits="CraftwrightConfigHeaderTemplate" />
+			<Frame parentKey="Inclusions" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="100" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-66" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="Exclusions" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="100" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-170" />
+				</Anchors>
+			</Frame>
+		</Frames>
+	</Frame>
+
+	<Frame name="CraftwrightRepliesTemplate" mixin="CraftwrightGreetingConfigPanelMixin" setAllPoints="true" hidden="true" virtual="true">
+		<Frames>
+			<Frame parentKey="Header" inherits="CraftwrightConfigHeaderTemplate" />
+			<Frame parentKey="GREETING_I_CAN_CRAFT_ITEM" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-66" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="GREETING_ALT_CAN_CRAFT_ITEM" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="420" y="-66" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="GREETING_I_HAVE_PROF" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-150" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="GREETING_ALT_SUFFIX" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="420" y="-150" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="GREETING_TIP" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-234" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="GREETING_ALT_HAS_PROF" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-351.6" />
+				</Anchors>
+			</Frame>
+			<Frame parentKey="GREETING_BUSY" inherits="CraftwrightTextInputTemplate">
+				<Size x="400" y="80" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="420" y="-351.6" />
+				</Anchors>
+			</Frame>
+			<Button parentKey="MoreButton">
+				<Size x="140" y="20" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-324" />
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Text" inherits="GameFontHighlight" justifyH="LEFT">
+							<Anchors>
+								<Anchor point="LEFT" x="10" />
+							</Anchors>
+							<Color r="0.65" g="0.65" b="0.65" />
+						</FontString>
+					</Layer>
+					<Layer level="HIGHLIGHT">
+						<Texture setAllPoints="true">
+							<Color r="1" g="1" b="1" a="0.06" />
+						</Texture>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>
+						self:GetParent():OnMoreClick()
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Button parentKey="TagsButton" inherits="CraftwrightConfigButtonTemplate" hidden="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="22" y="-444" />
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						CraftwrightConfigPage:Open('tags')
+					</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+	</Frame>
+
+</Ui>

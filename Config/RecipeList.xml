@@ -1,0 +1,264 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+	<Script file="RecipeList.lua" />
+
+	<CheckButton name="CraftwrightSwitchTemplate" mixin="CraftwrightSwitchMixin" registerForClicks="LeftButtonUp" virtual="true">
+		<Size x="32" y="16" />
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Track" file="Interface\AddOns\Craftwright\Media\switch-track.png" setAllPoints="true" />
+			</Layer>
+			<Layer level="OVERLAY">
+				<Texture parentKey="Knob" file="Interface\AddOns\Craftwright\Media\switch-knob.png">
+					<Size x="12" y="12" />
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick method="OnClick" />
+		</Scripts>
+	</CheckButton>
+
+	<Button name="CraftwrightRecipeRowTemplate" mixin="CraftwrightRecipeRowMixin" registerForClicks="LeftButtonUp" virtual="true">
+		<Size y="28" />
+		<Frames>
+			<CheckButton parentKey="Switch" inherits="CraftwrightSwitchTemplate">
+				<Anchors>
+					<Anchor point="LEFT" x="8" />
+				</Anchors>
+			</CheckButton>
+		</Frames>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Line">
+					<Size y="1" />
+					<Anchors>
+						<Anchor point="TOPLEFT" />
+						<Anchor point="TOPRIGHT" />
+					</Anchors>
+					<Color r="1" g="1" b="1" a="0.07" />
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Asked" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+					<Size x="80" y="0" />
+					<Anchors>
+						<Anchor point="RIGHT" x="-10" />
+					</Anchors>
+					<Color r="0.65" g="0.65" b="0.65" />
+				</FontString>
+				<FontString parentKey="Crafter" inherits="GameFontHighlightSmall" justifyH="RIGHT" maxLines="1">
+					<Anchors>
+						<Anchor point="RIGHT" relativeKey="$parent.Asked" relativePoint="LEFT" x="-10" />
+					</Anchors>
+					<Color r="0.65" g="0.65" b="0.65" />
+				</FontString>
+				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="LEFT" x="52" />
+						<Anchor point="RIGHT" relativeKey="$parent.Crafter" relativePoint="LEFT" x="-8" />
+					</Anchors>
+				</FontString>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<Texture setAllPoints="true">
+					<Color r="1" g="1" b="1" a="0.06" />
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick method="OnClick" />
+			<OnEnter method="OnEnter" />
+			<OnLeave method="OnLeave" />
+		</Scripts>
+	</Button>
+
+	<Frame name="CraftwrightRecipeGroupTemplate" mixin="CraftwrightRecipeGroupMixin" virtual="true">
+		<Size y="38" />
+		<Layers>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Mark" file="Interface\AddOns\Craftwright\Media\spark.png">
+					<Size x="16" y="16" />
+					<Anchors>
+						<Anchor point="BOTTOMLEFT" x="8" y="7" />
+					</Anchors>
+				</Texture>
+				<FontString parentKey="Label" inherits="GameFontHighlight" justifyH="LEFT" />
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button parentKey="Button" inherits="UIPanelButtonTemplate">
+				<Size x="70" y="20" />
+				<Anchors>
+					<Anchor point="BOTTOMRIGHT" x="-8" y="5" />
+				</Anchors>
+				<Scripts>
+					<OnClick>
+						self:GetParent():OnButtonClick()
+					</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+	</Frame>
+
+	<Button name="CraftwrightRecipeLinkTemplate" mixin="CraftwrightRecipeLinkMixin" registerForClicks="LeftButtonUp" virtual="true">
+		<Size y="26" />
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Text" inherits="GameFontHighlight" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT" x="8" />
+					</Anchors>
+					<Color r="0.65" g="0.65" b="0.65" />
+				</FontString>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<Texture parentKey="Highlight" setAllPoints="true">
+					<Color r="1" g="1" b="1" a="0.06" />
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick method="OnClick" />
+		</Scripts>
+	</Button>
+
+	<Frame name="CraftwrightRecipeSettingsTemplate" mixin="CraftwrightRecipeSettingsMixin" virtual="true">
+		<Frames>
+			<Frame parentKey="Keywords" inherits="CraftwrightTextInputTemplate" />
+			<Frame parentKey="Greeting" inherits="CraftwrightTextInputTemplate" />
+			<Frame parentKey="Preview">
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture setAllPoints="true">
+							<Color r="1" g="1" b="1" a="0.05" />
+						</Texture>
+					</Layer>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Text" inherits="GameFontHighlightSmall" justifyH="LEFT" justifyV="MIDDLE" maxLines="4">
+							<Anchors>
+								<Anchor point="TOPLEFT" x="8" y="-2" />
+								<Anchor point="BOTTOMRIGHT" x="-8" y="2" />
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+			<Button parentKey="MoreButton">
+				<Size x="140" y="20" />
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Text" inherits="GameFontHighlight" justifyH="LEFT">
+							<Anchors>
+								<Anchor point="LEFT" x="10" />
+							</Anchors>
+							<Color r="0.65" g="0.65" b="0.65" />
+						</FontString>
+					</Layer>
+					<Layer level="HIGHLIGHT">
+						<Texture setAllPoints="true">
+							<Color r="1" g="1" b="1" a="0.06" />
+						</Texture>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>
+						self:GetParent():OnMoreClick()
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Frame parentKey="SecondaryKeywords" inherits="CraftwrightTextInputTemplate" />
+			<Frame parentKey="RequiredConcentration" inherits="CraftwrightSliderTemplate" />
+			<Frame parentKey="Omit">
+				<Frames>
+					<Frame parentKey="General" inherits="CraftwrightCheckButtonTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" x="6" y="-12" />
+						</Anchors>
+					</Frame>
+					<Frame parentKey="Profession" inherits="CraftwrightCheckButtonTemplate">
+						<Anchors>
+							<Anchor point="TOPLEFT" x="6" y="-38" />
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnUpdate method="OnUpdate" />
+		</Scripts>
+	</Frame>
+
+	<Frame name="CraftwrightProfessionSettingsTemplate" mixin="CraftwrightProfessionSettingsMixin" virtual="true">
+		<Frames>
+			<Frame parentKey="Keywords" inherits="CraftwrightTextInputTemplate" />
+			<Frame parentKey="Greeting" inherits="CraftwrightTextInputTemplate" />
+			<Frame parentKey="Exclusions" inherits="CraftwrightTextInputTemplate" />
+			<Frame parentKey="OmitGeneral" inherits="CraftwrightCheckButtonTemplate" />
+		</Frames>
+	</Frame>
+
+	<Frame name="CraftwrightRecipeListTemplate" mixin="CraftwrightRecipeListMixin" setAllPoints="true" hidden="true" virtual="true">
+		<Frames>
+			<Frame parentKey="Header">
+				<Size y="50" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="20" y="-10" />
+					<Anchor point="TOPRIGHT" x="-28" y="-10" />
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Title" inherits="GameFontHighlightLarge" justifyH="LEFT">
+							<Anchors>
+								<Anchor point="TOPLEFT" />
+							</Anchors>
+						</FontString>
+						<FontString parentKey="Summary" inherits="GameFontHighlightSmall" justifyH="LEFT">
+							<Anchors>
+								<Anchor point="TOPLEFT" relativeKey="$parent.Title" relativePoint="BOTTOMLEFT" y="-5" />
+							</Anchors>
+							<Color r="0.65" g="0.65" b="0.65" />
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button parentKey="AllButton" inherits="UIPanelButtonTemplate">
+						<Size x="90" y="22" />
+						<Anchors>
+							<Anchor point="TOPRIGHT" x="0" y="-4" />
+						</Anchors>
+						<Scripts>
+							<OnClick>
+								self:GetParent():GetParent():OnAllClick()
+							</OnClick>
+						</Scripts>
+					</Button>
+				</Frames>
+			</Frame>
+			<EditBox parentKey="Search" inherits="SearchBoxTemplate" autoFocus="false">
+				<Size y="22" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="22" y="-64" />
+					<Anchor point="TOPRIGHT" x="-28" y="-64" />
+				</Anchors>
+			</EditBox>
+			<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-96" />
+					<Anchor point="BOTTOMRIGHT" x="-28" y="6" />
+				</Anchors>
+			</Frame>
+			<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.ScrollBox" relativePoint="TOPRIGHT" x="8" y="-2" />
+					<Anchor point="BOTTOMLEFT" relativeKey="$parent.ScrollBox" relativePoint="BOTTOMRIGHT" x="8" y="2" />
+				</Anchors>
+			</EventFrame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad" />
+		</Scripts>
+	</Frame>
+
+</Ui>

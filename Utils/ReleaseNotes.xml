@@ -1,0 +1,117 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <Script file="Utils/ReleaseNotes.lua"/>
+
+    <Button name="Craftwright_ReleaseNotesRowTemplate" registerForClicks="LeftButtonUp" virtual="true">
+        <Size x="260" y="20" />
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Selected" setAllPoints="true" hidden="true">
+                    <Color r="1" g="0.82" b="0" a="0.15" />
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <FontString parentKey="Label" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="false">
+                    <Anchors>
+                        <Anchor point="LEFT" x="8" />
+                        <Anchor point="RIGHT" x="-4" />
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+        <HighlightTexture setAllPoints="true">
+            <Color r="1" g="1" b="1" a="0.08" />
+        </HighlightTexture>
+    </Button>
+
+    <Frame name="Craftwright_ReleaseNotesTemplate" inherits="DefaultPanelFlatTemplate" mixin="Craftwright_ReleaseNotesMixin" parent="UIParent" movable="true" enableMouse="true" toplevel="true" clampedToScreen="true" frameStrata="DIALOG" virtual="true">
+        <Size x="580" y="400" />
+        <Anchors>
+            <Anchor point="CENTER" relativePoint="CENTER" />
+        </Anchors>
+        <Frames>
+            <Frame parentKey="Stage">
+                <Size y="120" />
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="16" y="-38" />
+                    <Anchor point="TOPRIGHT" x="-16" y="-38" />
+                </Anchors>
+                <Layers>
+                    <Layer level="BACKGROUND">
+                        <Texture parentKey="Background" setAllPoints="true">
+                            <Color r="0" g="0" b="0" a="0.3" />
+                        </Texture>
+                    </Layer>
+                    <Layer level="ARTWORK">
+                        <Texture parentKey="Icon">
+                            <Size x="64" y="64" />
+                            <Anchors>
+                                <Anchor point="LEFT" x="16" />
+                            </Anchors>
+                        </Texture>
+                        <FontString parentKey="Title" inherits="GameFontNormalLarge" justifyH="LEFT" wordwrap="false">
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="96" y="-14" />
+                                <Anchor point="RIGHT" relativePoint="TOPRIGHT" x="-120" y="-22" />
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="Text" inherits="Number14FontWhite" justifyH="LEFT" justifyV="TOP" wordwrap="true">
+                            <Size x="436" />
+                            <Anchors>
+                                <Anchor point="TOPLEFT" x="96" y="-40" />
+                            </Anchors>
+                        </FontString>
+                        <FontString parentKey="Position" inherits="GameFontHighlightSmall" justifyH="CENTER">
+                            <Size x="44" />
+                            <Anchors>
+                                <Anchor point="CENTER" relativePoint="TOPRIGHT" x="-58" y="-21" />
+                            </Anchors>
+                        </FontString>
+                    </Layer>
+                </Layers>
+                <Frames>
+                    <Frame parentKey="NineSlice" useParentLevel="true" inherits="NineSlicePanelTemplate">
+                        <KeyValues>
+                            <KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
+                        </KeyValues>
+                        <Anchors>
+                            <Anchor point="TOPLEFT"/>
+                            <Anchor point="BOTTOMRIGHT"/>
+                        </Anchors>
+                    </Frame>
+                    <Button parentKey="Back" inherits="UIPanelButtonTemplate">
+                        <Size x="24" y="22" />
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-84" y="-10" />
+                        </Anchors>
+                    </Button>
+                    <Button parentKey="Next" inherits="UIPanelButtonTemplate">
+                        <Size x="24" y="22" />
+                        <Anchors>
+                            <Anchor point="TOPRIGHT" x="-8" y="-10" />
+                        </Anchors>
+                    </Button>
+                </Frames>
+            </Frame>
+            <Button parentKey="Older" inherits="UIPanelButtonTemplate" hidden="true">
+                <Size x="130" y="22" />
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" x="16" y="12" />
+                </Anchors>
+            </Button>
+            <Button parentKey="Newer" inherits="UIPanelButtonTemplate" hidden="true">
+                <Size x="130" y="22" />
+                <Anchors>
+                    <Anchor point="BOTTOMRIGHT" x="-16" y="12" />
+                </Anchors>
+            </Button>
+            <Button parentKey="ClosePanelButton" inherits="UIPanelCloseButtonDefaultAnchors" />
+        </Frames>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnShow method="Raise"/> <!-- In front of our other windows -->
+            <OnHide method="OnHide"/>
+        </Scripts>
+    </Frame>
+</Ui>

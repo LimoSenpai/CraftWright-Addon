@@ -1,0 +1,8 @@
+# Keep every file exactly as it is, line endings included
+* -text
+
+# Not part of the addon, so "git archive" leaves them out of the file for players
+/docs export-ignore
+/README.md export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

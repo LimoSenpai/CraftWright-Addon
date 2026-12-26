@@ -1,0 +1,28 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+    <Script file="Utils/GettingStarted.lua"/>
+
+    <Frame name="Craftwright_GettingStartedTemplate" inherits="DefaultPanelFlatTemplate" mixin="Craftwright_GettingStartedMixin" parent="UIParent" movable="true" enableMouse="true" toplevel="true" frameStrata="DIALOG" virtual="true">
+        <Size x="440" y="300" />
+        <Anchors>
+            <Anchor point="CENTER" relativePoint="CENTER" />
+        </Anchors>
+        <Layers>
+            <Layer level="ARTWORK">
+                <FontString parentKey="Intro" inherits="Number14FontWhite" justifyH="LEFT" wordwrap="true"/>
+                <FontString parentKey="Commands" inherits="GameFontWhiteSmall" justifyH="LEFT" wordwrap="true"/>
+            </Layer>
+        </Layers>
+        <Frames>
+            <Button parentKey="CraftScanButton" inherits="UIPanelButtonTemplate">
+                <Size x="120" y="22" />
+            </Button>
+            <Button parentKey="ClosePanelButton" inherits="UIPanelCloseButtonDefaultAnchors" />
+        </Frames>
+        <Scripts>
+            <OnShow method="Raise"/> <!-- In front of our other windows -->
+            <OnHide method="OnHide"/>
+        </Scripts>
+    </Frame>
+</Ui>

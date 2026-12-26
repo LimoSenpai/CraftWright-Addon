@@ -1,0 +1,83 @@
+## Interface: 120107
+## Title: CraftWright
+## Version: 1.0.0
+## Notes: Scans chat for potential work orders
+## Author: Limo, based on CraftScan by Stevin
+## Category: LimoUI Suit
+## Category-enUS: LimoUI Suit
+## SavedVariables: Craftwright_DB
+## OptionalDeps: EllesmereUI
+## IconTexture: Interface\AddOns\Craftwright\icon.tga
+## X-Curse-Project-ID: 1904080
+## X-Wago-ID: 5NRqg5G3
+
+embeds.xml
+
+Libs/classic.lua
+Libs/LibSerialize.lua
+Libs/LibDeflate.lua
+
+Consts.lua
+
+Locales/enUS.lua
+Locales/deDE.lua
+Locales/itIT.lua
+Locales/ruRU.lua
+Locales/ptBR.lua
+Locales/frFR.lua
+Locales/esES.lua
+Locales/esMX.lua
+Locales/koKR.lua
+Locales/zhTW.lua
+Locales/zhCN.lua
+Locales/Localization.lua
+
+Utils/Debug.lua
+Utils/EventBus.lua
+Utils/DoOnce.lua
+Utils/Utils.xml
+Utils/ReleaseNotes.xml
+Utils/GettingStarted.xml
+Utils/Dialog.xml
+Utils/CraftScanImport.xml
+Utils/TimeSlice.lua
+Utils/Tooltip.lua
+Utils/WaitGroup.lua
+Utils/Comm.lua
+Utils/FStrings.lua
+
+Config/RecipeSchematicMenu.xml
+
+Customer/AlertIcon.xml
+Customer/MinimapButton.lua
+
+Customer/ChatScanner.lua
+
+Customer/OrderTableTemplate.xml
+
+Customer/AnalyticsTableTemplate.xml
+
+Customer/Views.xml
+
+Customer/OrderHistory.xml
+
+Overview/Warband.lua
+Overview/PatronOrders.lua
+Overview/Overview.xml
+
+Customer/RequestGraph.xml
+
+Customer/OrderPage.xml
+
+Settings/Settings.xml
+
+Config/Concentration.lua
+Config/SparkGear.lua
+Config/ConfigPage.xml
+Config/BasicTemplates.xml
+Config/RecipeList.xml
+Config/NewRecipes.xml
+Config/GeneralConfigPanel.xml
+Config/SubstitutionTagPanel.xml
+
+Utils/EUISkin.lua

@@ -1,0 +1,237 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+	<Script file="Overview.lua"/>
+
+	<!-- The reminder at login. Below the release notes, which can open at the same time. -->
+	<Frame name="CraftwrightLoginReminderTemplate" inherits="DefaultPanelFlatTemplate" parent="UIParent" movable="true" enableMouse="true" toplevel="true" clampedToScreen="true" frameStrata="MEDIUM" hidden="true" virtual="true">
+		<Size x="300" y="100"/>
+		<Anchors>
+			<Anchor point="LEFT" x="40" y="80"/>
+		</Anchors>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Full" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="true" spacing="3">
+					<Size x="268"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="16" y="-36"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="NextUp" inherits="GameFontHighlight" justifyH="LEFT" wordwrap="true" spacing="3">
+					<Size x="268"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Full" relativePoint="BOTTOMLEFT" y="-10"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Button parentKey="ClosePanelButton" inherits="UIPanelCloseButtonDefaultAnchors"/>
+		</Frames>
+	</Frame>
+
+	<!-- One profession -->
+	<Button name="CraftwrightOverviewCardTemplate" mixin="CraftwrightOverviewCardMixin" registerForClicks="LeftButtonUp" virtual="true">
+		<Size x="330" y="104"/>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background" setAllPoints="true">
+					<Color r="0" g="0" b="0" a="0.4"/>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon">
+					<Size x="30" y="30"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="10" y="-10"/>
+					</Anchors>
+				</Texture>
+				<FontString parentKey="Name" inherits="Number14FontWhite" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="48" y="-9"/>
+						<Anchor point="TOPRIGHT" x="-10" y="-9"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Crafter" inherits="GameFontHighlight" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="48" y="-27"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Skill" inherits="GameFontHighlight" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="TOPRIGHT" x="-10" y="-27"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Status" inherits="GameFontHighlight" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="10" y="-61"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Amount" inherits="GameFontHighlight" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="TOPRIGHT" x="-10" y="-61"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Patron" inherits="GameFontHighlight" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="TOPRIGHT" x="-10" y="-80"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="ToDo" inherits="GameFontHighlight" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="10" y="-80"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.Patron" relativePoint="TOPLEFT" x="-6"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<Texture setAllPoints="true">
+					<Color r="1" g="1" b="1" a="0.05"/>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="NineSlice" useParentLevel="true" inherits="NineSlicePanelTemplate">
+				<KeyValues>
+					<KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+					<Anchor point="BOTTOMRIGHT"/>
+				</Anchors>
+			</Frame>
+			<StatusBar parentKey="Bar">
+				<Size y="8"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="10" y="-47"/>
+					<Anchor point="TOPRIGHT" x="-10" y="-47"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture setAllPoints="true">
+							<Color r="0" g="0" b="0" a="0.6"/>
+						</Texture>
+					</Layer>
+				</Layers>
+				<BarTexture file="Interface\Buttons\WHITE8X8"/>
+			</StatusBar>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnClick method="OnClick"/>
+			<OnEnter method="OnEnter"/>
+			<OnLeave method="OnLeave"/>
+		</Scripts>
+	</Button>
+
+	<!-- A line of the details: what it is about, and what there is to say -->
+	<Frame name="CraftwrightOverviewRowTemplate" virtual="true">
+		<Size y="16"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Label" inherits="GameFontHighlight" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="TOPLEFT"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Value" inherits="GameFontHighlight" justifyH="LEFT" justifyV="TOP" spacing="3">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="150" y="0"/>
+						<Anchor point="TOPRIGHT"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+
+	<!-- Takes the place of the orders and analytics tables on the Chat Orders page. -->
+	<Frame name="CraftwrightOverviewTemplate" mixin="CraftwrightOverviewMixin" hidden="true" virtual="true">
+		<Anchors>
+			<Anchor point="TOPLEFT" relativeKey="$parent.CraftersPage"/>
+			<Anchor point="BOTTOMRIGHT" relativeKey="$parent.CraftersPage"/>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Background">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="3" y="-3"/>
+						<Anchor point="BOTTOMRIGHT" x="-3" y="3"/>
+					</Anchors>
+					<Color r="0" g="0" b="0" a="0.3"/>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="NextUp" inherits="GameFontHighlight" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="12" y="-11"/>
+						<Anchor point="TOPRIGHT" x="-12" y="-11"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Gathering" inherits="GameFontHighlight" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="12" y="-263"/>
+						<Anchor point="TOPRIGHT" x="-12" y="-263"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="Slots" inherits="GameFontHighlight" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="12" y="-282"/>
+						<Anchor point="TOPRIGHT" x="-12" y="-282"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="NineSlice" useParentLevel="true" inherits="NineSlicePanelTemplate">
+				<KeyValues>
+					<KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+					<Anchor point="BOTTOMRIGHT"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="Details">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="12" y="-306"/>
+					<Anchor point="BOTTOMRIGHT" x="-12" y="0"/>
+				</Anchors>
+				<Layers>
+					<Layer level="ARTWORK">
+						<Texture parentKey="Line">
+							<Size y="1"/>
+							<Anchors>
+								<Anchor point="TOPLEFT"/>
+								<Anchor point="TOPRIGHT"/>
+							</Anchors>
+							<Color r="1" g="1" b="1" a="0.12"/>
+						</Texture>
+						<FontString parentKey="Title" inherits="Number14FontWhite" justifyH="LEFT" maxLines="1">
+							<Anchors>
+								<Anchor point="TOPLEFT" y="-13"/>
+								<Anchor point="TOPRIGHT" y="-13"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Button parentKey="ScanButton" inherits="UIPanelButtonTemplate">
+						<Size x="90" y="20"/>
+					</Button>
+					<Button parentKey="PatronButton" inherits="UIPanelButtonTemplate" hidden="true">
+						<Size x="130" y="22"/>
+						<Anchors>
+							<Anchor point="TOPRIGHT" y="-8"/>
+						</Anchors>
+					</Button>
+				</Frames>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad method="OnLoad"/>
+			<OnShow method="OnShow"/>
+			<OnHide method="OnHide"/>
+		</Scripts>
+	</Frame>
+
+</Ui>

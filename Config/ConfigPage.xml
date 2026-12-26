@@ -1,0 +1,129 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+	<Script file="ConfigPage.lua" />
+
+	<Button name="CraftwrightConfigNavTemplate" mixin="CraftwrightConfigNavMixin" registerForClicks="LeftButtonUp" virtual="true">
+		<Size y="24" />
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture parentKey="Selected" setAllPoints="true" hidden="true" />
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Bar" hidden="true">
+					<Size x="2" />
+					<Anchors>
+						<Anchor point="TOPLEFT" />
+						<Anchor point="BOTTOMLEFT" />
+					</Anchors>
+				</Texture>
+				<FontString parentKey="Count" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="BOTTOMRIGHT" x="-10" y="7" />
+					</Anchors>
+					<Color r="0.65" g="0.65" b="0.65" />
+				</FontString>
+				<FontString parentKey="Label" inherits="GameFontHighlight" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="BOTTOMLEFT" x="10" y="6" />
+						<Anchor point="RIGHT" relativeKey="$parent.Count" relativePoint="LEFT" x="-6" />
+					</Anchors>
+				</FontString>
+			</Layer>
+			<Layer level="HIGHLIGHT">
+				<Texture parentKey="Highlight" setAllPoints="true">
+					<Color r="1" g="1" b="1" a="0.06" />
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick method="OnClick" />
+		</Scripts>
+	</Button>
+
+	<Frame name="CraftwrightConfigPage" parent="UIParent" mixin="CraftwrightConfigPageMixin"
+		inherits="PortraitFrameTemplateNoCloseButton" hidden="true" toplevel="true">
+		<Size x="1105" y="658" />
+		<Anchors>
+			<Anchor point="CENTER" />
+		</Anchors>
+		<Scripts>
+			<OnLoad method="OnLoad" />
+			<OnEvent method="OnEvent" />
+			<OnShow method="OnShow" />
+			<OnHide method="OnHide" />
+		</Scripts>
+		<Frames>
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButtonDefaultAnchors" />
+			<Frame parentKey="MaximizeMinimize" inherits="MaximizeMinimizeButtonFrameTemplate">
+				<Anchors>
+					<Anchor point="RIGHT" relativeKey="$parent.CloseButton" relativePoint="LEFT" x="0" y="0" />
+				</Anchors>
+			</Frame>
+
+			<Frame parentKey="Menu">
+				<Size x="240" />
+				<Anchors>
+					<Anchor point="TOPLEFT" x="4" y="-28" />
+					<Anchor point="BOTTOMLEFT" x="4" y="4" />
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" setAllPoints="true">
+							<Color r="0" g="0" b="0" a="0.35" />
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="NineSlice" useParentLevel="true" inherits="NineSlicePanelTemplate">
+						<KeyValues>
+							<KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
+						</KeyValues>
+						<Anchors>
+							<Anchor point="TOPLEFT"/>
+							<Anchor point="BOTTOMRIGHT"/>
+						</Anchors>
+					</Frame>
+					<Frame parentKey="ScrollBox" inherits="WowScrollBoxList">
+						<Anchors>
+							<Anchor point="TOPLEFT" x="2" y="-4" />
+							<Anchor point="BOTTOMRIGHT" x="-14" y="4" />
+						</Anchors>
+					</Frame>
+					<EventFrame parentKey="ScrollBar" inherits="MinimalScrollBar">
+						<Anchors>
+							<Anchor point="TOPLEFT" relativeKey="$parent.ScrollBox" relativePoint="TOPRIGHT" x="2" y="-2" />
+							<Anchor point="BOTTOMLEFT" relativeKey="$parent.ScrollBox" relativePoint="BOTTOMRIGHT" x="2" y="2" />
+						</Anchors>
+					</EventFrame>
+				</Frames>
+			</Frame>
+
+			<Frame parentKey="Options">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeKey="$parent.Menu" relativePoint="TOPRIGHT" />
+					<Anchor point="BOTTOMRIGHT" x="-4" y="4" />
+				</Anchors>
+				<Layers>
+					<Layer level="BACKGROUND">
+						<Texture parentKey="Background" setAllPoints="true">
+							<Color r="0" g="0" b="0" a="0.35" />
+						</Texture>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="NineSlice" useParentLevel="true" inherits="NineSlicePanelTemplate">
+						<KeyValues>
+							<KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
+						</KeyValues>
+						<Anchors>
+							<Anchor point="TOPLEFT"/>
+							<Anchor point="BOTTOMRIGHT"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+		</Frames>
+	</Frame>
+
+</Ui>

@@ -1,0 +1,113 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+	<Script file="RequestGraph.lua"/>
+
+	<Button name="CraftwrightRequestGraphRangeTemplate" inherits="UIPanelButtonTemplate" virtual="true">
+		<Size x="50" y="22"/>
+		<Frames>
+			<!-- On a frame of its own, since EllesmereUI clears the art of the buttons it paints -->
+			<Frame parentKey="Selected" setAllPoints="true" hidden="true">
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture parentKey="Underline">
+							<Size y="2"/>
+							<Anchors>
+								<Anchor point="BOTTOMLEFT" x="3" y="1"/>
+								<Anchor point="BOTTOMRIGHT" x="-3" y="1"/>
+							</Anchors>
+							<Color r="1" g="0.82" b="0"/>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+	</Button>
+
+	<Frame name="CraftwrightRequestGraphNumberTemplate" virtual="true">
+		<Size y="22"/>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Name" inherits="GameFontHighlight" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="LEFT"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="Dot" atlas="CircleMaskScalable" hidden="true">
+					<Size x="10" y="10"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.Name" relativePoint="RIGHT" x="8"/>
+					</Anchors>
+					<Color r="0" g="1" b="0"/>
+				</Texture>
+				<FontString parentKey="Value" inherits="GameFontHighlight" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="RIGHT"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
+
+	<Frame name="CraftwrightRequestGraphTemplate" hidden="true" virtual="true">
+		<Layers>
+			<Layer level="BACKGROUND" textureSubLevel="-2">
+				<Texture parentKey="Background" setAllPoints="true">
+					<Color r="0" g="0" b="0" a="0.3"/>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Title" inherits="GameFontNormal" justifyH="LEFT" maxLines="1">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="14" y="-13"/>
+						<Anchor point="TOPRIGHT" x="-34" y="-13"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="NineSlice" useParentLevel="true" inherits="NineSlicePanelTemplate">
+				<KeyValues>
+					<KeyValue key="layoutType" value="InsetFrameTemplate" type="string"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+					<Anchor point="BOTTOMRIGHT"/>
+				</Anchors>
+			</Frame>
+			<Button parentKey="CloseButton" inherits="UIPanelCloseButton">
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-2" y="-4"/>
+				</Anchors>
+			</Button>
+			<Frame parentKey="Canvas" enableMouse="true">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="1" y="-72"/>
+				</Anchors>
+			</Frame>
+		</Frames>
+		<Layers>
+			<Layer level="ARTWORK">
+				<FontString parentKey="Hint" inherits="GameFontDisableSmall" justifyH="LEFT">
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Canvas" relativePoint="BOTTOMLEFT" x="14" y="-12"/>
+					</Anchors>
+				</FontString>
+				<FontString parentKey="CursorLabel" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+					<Anchors>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.Canvas" relativePoint="BOTTOMRIGHT" x="-14" y="-12"/>
+					</Anchors>
+				</FontString>
+				<Texture parentKey="Separator">
+					<Size y="1"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" relativeKey="$parent.Canvas" relativePoint="BOTTOMLEFT" x="8" y="-38"/>
+						<Anchor point="TOPRIGHT" relativeKey="$parent.Canvas" relativePoint="BOTTOMRIGHT" x="-8" y="-38"/>
+					</Anchors>
+					<Color r="1" g="1" b="1" a="0.12"/>
+				</Texture>
+			</Layer>
+		</Layers>
+	</Frame>
+
+</Ui>
