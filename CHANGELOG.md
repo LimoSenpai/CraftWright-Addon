@@ -1,5 +1,9 @@
 # CraftWright
 
+## Unreleased
+
+- The minimap button has the red anvil icon of CraftWright.
+
 ## 1.0.0
 
 The first public release. CraftWright is based on [CraftScan](https://github.com/stevin05/CraftScan) by Stevin.

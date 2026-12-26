@@ -106,7 +106,7 @@ local function CreateButton()
     background:SetPoint('CENTER')
 
     button.icon = button:CreateTexture(nil, 'ARTWORK')
-    button.icon:SetTexture('Interface\\Icons\\Trade_blacksmithing')
+    button.icon:SetTexture('Interface\\AddOns\\Craftwright\\Media\\minimap.tga')
     button.icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
     button.icon:SetSize(18, 18)
     button.icon:SetPoint('CENTER')
