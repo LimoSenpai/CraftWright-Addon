@@ -1,9 +1,7 @@
 -- The items that customers ask for and none of your characters can make.
 --
--- Three places show them, to find out which one works best:
---   A: a tab of its own
---   B: a line in the details of the 'Professions' tab, see Overview.lua
---   C: a switch that leaves only these in the request list below the orders
+-- They have a tab of their own, and a switch leaves only these in the request list
+-- below the orders.
 local Craftwright = select(2, ...)
 
 local function L(id)
@@ -59,8 +57,8 @@ local function GetKnown()
 end
 
 -- The requested items nobody can make, the most requested first: { itemID, ppID,
--- count, last }. Only those of one profession, if given. Nil while loading.
-function WorthLearning.Get(profession)
+-- count, last }. Nil while loading.
+function WorthLearning.Get()
     local known = GetKnown()
     if not known then
         return nil
@@ -68,7 +66,7 @@ function WorthLearning.Get(profession)
     local items = {}
     for itemID, item in pairs(Craftwright.DB.analytics.seen_items or {}) do
         local count = #item.times
-        if not known[itemID] and count > 0 and (not profession or item.ppID == profession) then
+        if not known[itemID] and count > 0 then
             local last = item.times[count]
             table.insert(items, {
                 itemID = itemID,
@@ -87,7 +85,7 @@ function WorthLearning.Get(profession)
     return items
 end
 
--- The seen items for the request list, after the switch (C).
+-- The seen items for the request list, after the switch.
 function WorthLearning.FilterSeenItems(seenItems)
     if not Craftwright.DB.analytics.only_missing then
         return seenItems
@@ -103,11 +101,111 @@ function WorthLearning.FilterSeenItems(seenItems)
 end
 
 -------------------------------------------------------------------------------
--- A: the tab
+-- The tab
 -------------------------------------------------------------------------------
 
 local function Ago(timestamp)
     return string.format(L('worth.ago'), Craftwright.Utils.FormatDuration(time() - timestamp))
+end
+
+-------------------------------------------------------------------------------
+-- Sorting by a column
+-------------------------------------------------------------------------------
+
+local COLUMNS = { -- x, title, what it sorts by, whether the first click goes from the top
+    { 24, 'Item', 'name', true },
+    { 520, 'Profession', 'profession', true },
+    { 750, 'worth.asked', 'count', false },
+    { 850, 'worth.last', 'last', false },
+}
+
+local function GetSort()
+    local sort = Craftwright.DB.analytics.worth_sort
+    if sort then
+        return sort.key, sort.ascending
+    end
+    return 'count', false
+end
+
+local function Value(data, key)
+    if key == 'name' then
+        return (C_Item.GetItemNameByID(data.itemID) or ''):lower()
+    elseif key == 'profession' then
+        return data.ppID and Craftwright.Utils.ProfessionNameByID(data.ppID) or ''
+    end
+    return data[key]
+end
+
+function WorthLearning.Sort(items, key, ascending)
+    local values = {}
+    for _, data in ipairs(items) do
+        values[data] = Value(data, key)
+    end
+    table.sort(items, function(lhs, rhs)
+        local a, b = values[lhs], values[rhs]
+        if a ~= b then
+            if ascending then
+                return a < b
+            end
+            return a > b
+        end
+        if lhs.count ~= rhs.count then
+            return lhs.count > rhs.count
+        end
+        return lhs.itemID < rhs.itemID
+    end)
+end
+
+-- Sorting by name needs the names of all items, not only of those on screen.
+local requested = {}
+local function LoadNames(view, items, Refresh)
+    for _, data in ipairs(items) do
+        local itemID = data.itemID
+        if not requested[itemID] and not C_Item.GetItemNameByID(itemID) then
+            requested[itemID] = true
+            Item:CreateFromItemID(itemID):ContinueOnItemLoad(function()
+                if view:IsVisible() and GetSort() == 'name' then
+                    Refresh(view)
+                end
+            end)
+        end
+    end
+end
+
+local function CreateHeader(view, column, Refresh)
+    local x, title, key, ascendingFirst = unpack(column)
+    local header = CreateFrame('Button', nil, view.Header)
+    header:SetPoint('LEFT', x, 0)
+
+    local text = header:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
+    text:SetPoint('LEFT')
+    text:SetTextColor(0.74, 0.74, 0.74)
+    text:SetText(L(title))
+    header:SetSize(text:GetStringWidth() + 16, 20)
+
+    header.Arrow = header:CreateTexture(nil, 'ARTWORK')
+    header.Arrow:SetAtlas('auctionhouse-ui-sortarrow', true)
+    header.Arrow:SetPoint('LEFT', text, 'RIGHT', 3, 0)
+    header.key = key
+
+    header:SetScript('OnEnter', function()
+        text:SetTextColor(1, 1, 1)
+    end)
+    header:SetScript('OnLeave', function()
+        text:SetTextColor(0.74, 0.74, 0.74)
+    end)
+    header:SetScript('OnClick', function()
+        local current, ascending = GetSort()
+        if current == key then
+            ascending = not ascending
+        else
+            ascending = ascendingFirst
+        end
+        Craftwright.DB.analytics.worth_sort = { key = key, ascending = ascending }
+        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        Refresh(view)
+    end)
+    return header
 end
 
 local function CreateRow(view, index)
@@ -153,6 +251,18 @@ local function Refresh(view)
     view.Message:SetText(message or '')
     view.Header:SetShown(not message)
 
+    local key, ascending = GetSort()
+    for _, header in ipairs(view.headers) do
+        header.Arrow:SetShown(header.key == key)
+        header.Arrow:SetRotation(ascending and math.pi or 0)
+    end
+    if not message then
+        if key == 'name' then
+            LoadNames(view, items, Refresh)
+        end
+        WorthLearning.Sort(items, key, ascending)
+    end
+
     local shown = message and 0 or math.min(#items, ROWS)
     for i = 1, shown do
         local data = items[i]
@@ -192,11 +302,9 @@ Craftwright.Views:Add(VIEW, L('Worth learning'), function()
     view.Header:SetPoint('TOPLEFT', 12, -10)
     view.Header:SetPoint('TOPRIGHT', -12, -10)
     view.Header:SetHeight(22)
-    for _, column in ipairs({ { 24, 'Item' }, { 520, 'Profession' }, { 750, 'worth.asked' }, { 850, 'worth.last' } }) do
-        local text = view.Header:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
-        text:SetPoint('LEFT', column[1], 0)
-        text:SetTextColor(0.74, 0.74, 0.74)
-        text:SetText(L(column[2]))
+    view.headers = {}
+    for _, column in ipairs(COLUMNS) do
+        table.insert(view.headers, CreateHeader(view, column, Refresh))
     end
     local line = view.Header:CreateTexture(nil, 'ARTWORK')
     line:SetPoint('BOTTOMLEFT')
@@ -218,7 +326,7 @@ Craftwright.Views:Add(VIEW, L('Worth learning'), function()
 end)
 
 -------------------------------------------------------------------------------
--- C: the switch above the lists
+-- The switch above the lists
 -------------------------------------------------------------------------------
 
 Craftwright.Utils.onLoad(function()

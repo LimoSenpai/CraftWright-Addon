@@ -733,7 +733,6 @@ function CraftwrightOverviewMixin:RefreshDetails()
     end
     self:AddRow('Patron orders', self:DescribePatronOrders(crafters))
     self:AddRow('Asked for in chat', self:DescribeRequests(crafters))
-    self:AddRow('Worth learning', self:DescribeWorthLearning())
     local scanning = crafter and self:AddRow('Chat scanning', DescribeScanning(crafter))
     self:RefreshScanButton(scanning)
     self:AddRow('Also have it', DescribeOthers(crafters))
@@ -880,24 +879,6 @@ function CraftwrightOverviewMixin:DescribeRequests(crafters)
     return table.concat(lines, '\n')
 end
 
--- What nobody can make yet in the picked profession, on one line.
-function CraftwrightOverviewMixin:DescribeWorthLearning()
-    if not Craftwright.DB.analytics.enabled then
-        return nil
-    end
-    local items = Craftwright.WorthLearning.Get(self.selected)
-    if not items then
-        return Muted(L('worth.loading'))
-    elseif #items == 0 then
-        return Muted(L('worth.nothing'))
-    end
-    local parts = {}
-    for i = 1, math.min(3, #items) do
-        table.insert(parts, string.format('%s %dx', self:GetItemName(items[i].itemID), items[i].count))
-    end
-    return table.concat(parts, ', ')
-end
-
 -------------------------------------------------------------------------------
 -- Turning on scanning for everything a crafter has learned
 -------------------------------------------------------------------------------
@@ -949,11 +930,6 @@ Craftwright.Views:Add('professions', L('Professions'), function()
         'CraftwrightOverviewTemplate'
     )
     Craftwright.Events:Emit('SKIN_FRAME', 'Overview', overview)
-    Craftwright.Events:Register('WORTH_LEARNING_CHANGED', function()
-        if overview:IsVisible() then
-            overview:RefreshDetails()
-        end
-    end)
     Craftwright.Events:Register('SCANNING_CHANGED', function() -- In the Config window
         if overview:IsVisible() then
             overview:Refresh()
