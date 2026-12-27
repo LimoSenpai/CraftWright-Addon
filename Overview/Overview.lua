@@ -197,11 +197,12 @@ local function GetStalePatrons(crafters)
     return stale
 end
 
--- So that you know to point at it: an 'i', or a '!' when the list is old.
+-- So that you know to point at it: a magnifying glass, or a '!' when the list is old.
 local function PatronMark(stale)
-    local icon = stale and 'Interface\\GossipFrame\\AvailableQuestIcon'
-        or 'Interface\\FriendsFrame\\InformationIcon'
-    return CreateSimpleTextureMarkup(icon, 14, 14)
+    if stale then
+        return CreateSimpleTextureMarkup('Interface\\GossipFrame\\AvailableQuestIcon', 14, 14)
+    end
+    return CreateAtlasMarkup('common-search-magnifyingglass', 14, 14)
 end
 
 -- With the icon of the best knowledge among the rewards. Those orders come first.
