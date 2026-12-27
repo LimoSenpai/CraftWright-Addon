@@ -62,6 +62,7 @@
 	</Frame>
 	<Frame name="CraftwrightCrafterTableCellCrafterNameTemplate" mixin="CraftwrightCrafterTableCellCrafterNameMixin" inherits="CraftwrightTableCellTextTemplate" virtual="true"/>
 	<Frame name="CraftwrightCrafterTableCellProfessionNameTemplate" mixin="CraftwrightCrafterTableCellProfessionNameMixin" inherits="CraftwrightTableCellTextTemplate" virtual="true"/>
+	<Frame name="CraftwrightCrafterTableCellConcentrationTemplate" mixin="CraftwrightCrafterTableCellConcentrationMixin" inherits="CraftwrightTableCellTextTemplate" virtual="true"/>
 	<Frame name="CraftwrightCrafterTableCellCustomerNameTemplate" mixin="CraftwrightCrafterTableCellCustomerNameMixin" inherits="CraftwrightTableCellTextTemplate" virtual="true"/>
 	<Frame name="CraftwrightCrafterTableCellInteractionTemplate" mixin="CraftwrightCrafterTableCellInteractionMixin" inherits="CraftwrightTableCellTextTemplate" virtual="true">
 		<Size x="0" y="16"/>

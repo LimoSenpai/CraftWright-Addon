@@ -63,6 +63,7 @@ Customer/OrderHistory.xml
 
 Overview/Warband.lua
 Overview/PatronOrders.lua
+Overview/ConcentrationNeed.lua
 Overview/Overview.xml
 
 Customer/RequestGraph.xml

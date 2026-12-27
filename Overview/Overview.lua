@@ -45,16 +45,7 @@ local function CharacterName(character)
     return color and color:WrapTextInColorCode(character.name) or character.name
 end
 
-local function FormatDuration(seconds)
-    local minutes = math.max(1, math.ceil(seconds / 60))
-    local hours = math.floor(minutes / 60)
-    if hours >= 24 then
-        return string.format('%dd %dh', math.floor(hours / 24), hours % 24)
-    elseif hours > 0 then
-        return string.format('%dh %dm', hours, minutes % 60)
-    end
-    return string.format('%dm', minutes)
-end
+local FormatDuration = Craftwright.Utils.FormatDuration
 
 -- 0 is today, 1 is yesterday.
 local function DaysAgo(timestamp)
