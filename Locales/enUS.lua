@@ -498,6 +498,8 @@ Craftwright.L = {
     ['overview.patron.open.tooltip'] = "Opens the game's own list of Patron orders. You have to be at a crafting table.",
     ['overview.patron.failed'] = 'The game did not open the Patron orders. Open the profession yourself, then try again.',
     ['overview.patron.count'] = '%d Patron',
+    ['overview.patron.check'] = 'Check Patron Orders',
+    ['overview.patron.stale'] = 'Not updated for over a day. Open the profession at a crafting table.',
     ['overview.patron.knowledge'] = '%d with a Glimmer or Flicker',
     ['overview.patron.supplied'] = '%d without adding materials',
     ['overview.patron.checked'] = 'checked %s ago', -- duration
@@ -578,6 +580,9 @@ Craftwright.L = {
 
     -- Release notes
     ['news.title'] = "What's new in CraftWright %s", -- version
+    ['news.title.all'] = "What's new",
+    ['news.older'] = 'Older version',
+    ['news.newer'] = 'Newer version',
     ['news.craftscan'] = 'Compared to CraftScan',
     ['news.new'] = 'New',
     ['news.improved'] = 'Improved',

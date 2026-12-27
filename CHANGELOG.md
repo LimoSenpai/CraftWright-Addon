@@ -1,5 +1,11 @@
 # CraftWright
 
+## Unreleased
+
+- 'Professions' asks you to check the Patron orders when they have not been updated for a day: 'Check Patron Orders' if none are left, or an exclamation mark beside the number if some are. The mark that says you can point at the number is now a magnifying glass.
+- The release notes window highlights what is new in yellow.
+- The release notes window can be shared with other LimoUI addons: if several were updated, one window opens with a list of them at its left.
+
 ## 1.1.0
 
 - The orders list shows concentration: what the crafter has now, and about how much the craft needs for the highest quality, such as '655 / ~312'. Green means there is enough. Yellow means there is not enough yet, or that the highest quality is out of reach, and then it says which one you can get, such as 'Q4'. The needed amount comes from the game itself, for the best materials with a crest and the usual extras. Point at the order to see it without extras and with the cheapest materials, and how long until there is enough. Open each profession once with each crafter to fill it in. Until then you see a '?'.
