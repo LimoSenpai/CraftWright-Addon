@@ -214,10 +214,9 @@ local function DescribePatronCount(good, stale)
     if icon then
         text = text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14)
     end
-    if stale then
-        text = text .. ' ' .. CreateSimpleTextureMarkup('Interface\\GossipFrame\\AvailableQuestIcon', 14, 14)
-    end
-    return text .. ' ' .. PatronInfoMark()
+    -- One mark is enough: the '!' takes the place of the 'i' when the list is old.
+    local mark = stale and CreateSimpleTextureMarkup('Interface\\GossipFrame\\AvailableQuestIcon', 14, 14)
+    return text .. ' ' .. (mark or PatronInfoMark())
 end
 
 -------------------------------------------------------------------------------
