@@ -711,6 +711,11 @@ function onDemand.HistoryTable(list)
     TableHeaders(list)
 end
 
+function onDemand.OnlyMissing(check)
+    CheckBox(check, 2)
+    S.White(check.Label)
+end
+
 function onDemand.Overview(overview)
     overview.Background:SetAlpha(0)
     S.FadeNineSlice(overview.NineSlice)

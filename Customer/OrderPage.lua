@@ -1308,8 +1308,12 @@ function CraftwrightAnalyticsTableMixin:Refresh()
     self.ScrollBox:Show();
 
     local seenItems = Craftwright.DB.analytics.seen_items;
+    if seenItems then
+        seenItems = Craftwright.WorthLearning.FilterSeenItems(seenItems);
+    end
     if not seenItems or not next(seenItems) then
         Craftwright.RequestGraph:Update({});
+        self.ScrollBox:SetDataProvider(CreateDataProvider());
         self.ResultsText:SetText(L("No analytics data"));
         self.ResultsText:Show();
         return;
