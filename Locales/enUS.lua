@@ -578,6 +578,9 @@ Craftwright.L = {
 
     -- Release notes
     ['news.title'] = "What's new in CraftWright %s", -- version
+    ['news.title.all'] = "What's new",
+    ['news.older'] = 'Older version',
+    ['news.newer'] = 'Newer version',
     ['news.craftscan'] = 'Compared to CraftScan',
     ['news.new'] = 'New',
     ['news.improved'] = 'Improved',

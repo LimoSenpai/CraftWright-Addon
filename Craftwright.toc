@@ -36,7 +36,8 @@ Utils/Debug.lua
 Utils/EventBus.lua
 Utils/DoOnce.lua
 Utils/Utils.xml
-Utils/ReleaseNotes.xml
+Utils/LimoUINews.lua
+Utils/ReleaseNotes.lua
 Utils/GettingStarted.xml
 Utils/Dialog.xml
 Utils/CraftScanImport.xml

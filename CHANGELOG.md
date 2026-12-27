@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The release notes window highlights what is new: a tinted box with a line in the accent color.
+- The release notes window highlights what is new in yellow.
+- The release notes window can be shared with other LimoUI addons: if several were updated, one window opens with a list of them at its left.
 
 ## 1.1.0
 

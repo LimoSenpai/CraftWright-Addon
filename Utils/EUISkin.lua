@@ -681,21 +681,19 @@ function onDemand.ReleaseNotes(frame)
         Button(frame.Older)
         Button(frame.Newer)
     end
+    -- What is new stays yellow. The same header can be another group in the next release.
     for _, header in ipairs(frame.headers) do
-        AccentText(header)
+        if not header.isNew then
+            header:SetTextColor(S.GetAccentColor())
+        end
     end
-    local newBox = frame.NewBox
-    if newBox and Once(newBox) then
-        WithAccent(function(r, g, b)
-            newBox.Fill:SetColorTexture(r, g, b, 0.08)
-            newBox.Line:SetColorTexture(r, g, b, 1)
-        end)
-    end
-    for _, row in ipairs(frame.rows) do
-        if Once(row) then
-            WithAccent(function(r, g, b)
-                row.Selected:SetColorTexture(r, g, b, 0.15)
-            end)
+    for _, list in ipairs({ frame.rows, frame.addonRows }) do
+        for _, row in ipairs(list) do
+            if Once(row) then
+                WithAccent(function(r, g, b)
+                    row.Selected:SetColorTexture(r, g, b, 0.15)
+                end)
+            end
         end
     end
 end
