@@ -152,7 +152,7 @@ function Window:GetAddonRow(index)
     return self.addonRows[index]
 end
 
--- A tinted box with a line at its left, behind the group that is new. Its textures are on a
+-- A tinted box with a thin frame, behind the group that is new. Its textures are on a
 -- frame of their own, since EllesmereUI clears the art of a window it has painted.
 function Window:GetNewBox()
     if not self.NewBox then
@@ -160,12 +160,24 @@ function Window:GetNewBox()
         box:SetFrameLevel(self:GetFrameLevel()) -- Below the rows
         local fill = box:CreateTexture(nil, 'BACKGROUND')
         fill:SetAllPoints()
-        fill:SetColorTexture(YELLOW_R, YELLOW_G, YELLOW_B, 0.1)
-        local line = box:CreateTexture(nil, 'BORDER')
-        line:SetPoint('TOPLEFT')
-        line:SetPoint('BOTTOMLEFT')
-        line:SetWidth(2)
-        line:SetColorTexture(YELLOW_R, YELLOW_G, YELLOW_B, 1)
+        fill:SetColorTexture(YELLOW_R, YELLOW_G, YELLOW_B, 0.06)
+        -- The frame is one screen pixel wide, whatever the scale, so it stays sharp.
+        for _, side in ipairs({
+            { 'TOPLEFT', 'TOPRIGHT' },
+            { 'BOTTOMLEFT', 'BOTTOMRIGHT' },
+            { 'TOPLEFT', 'BOTTOMLEFT', upright = true },
+            { 'TOPRIGHT', 'BOTTOMRIGHT', upright = true },
+        }) do
+            local line = box:CreateTexture(nil, 'BORDER')
+            line:SetColorTexture(YELLOW_R, YELLOW_G, YELLOW_B, 0.4)
+            line:SetPoint(side[1])
+            line:SetPoint(side[2])
+            if side.upright then
+                PixelUtil.SetWidth(line, 1, 1)
+            else
+                PixelUtil.SetHeight(line, 1, 1)
+            end
+        end
         self.NewBox = box
     end
     return self.NewBox
@@ -269,15 +281,16 @@ function Window:ShowRelease(addon, index)
 
         local header = self:GetHeader(i)
         header.isNew = group.name == 'new'
+        local inset = header.isNew and 4 or 0 -- Keeps the rows off the frame of the box
         header:ClearAllPoints()
-        header:SetPoint('TOPLEFT', x + 8, -(top + y))
+        header:SetPoint('TOPLEFT', x + 8 + inset, -(top + y))
         header:SetText(text('news.' .. group.name))
         header:SetTextColor(YELLOW_R, YELLOW_G, YELLOW_B)
         header:Show()
         if header.isNew then
             newBox:ClearAllPoints()
-            newBox:SetPoint('TOPLEFT', x, -(top + y - 6))
-            newBox:SetSize(width, HEADER_HEIGHT + (group.last - group.first + 1) * ROW_HEIGHT + 10)
+            newBox:SetPoint('TOPLEFT', x, -(top + y - 7))
+            newBox:SetSize(width, HEADER_HEIGHT + (group.last - group.first + 1) * ROW_HEIGHT + 12)
             newBox:Show()
         end
         y = y + HEADER_HEIGHT
@@ -285,8 +298,8 @@ function Window:ShowRelease(addon, index)
         for entry = group.first, group.last do
             local row = self:GetRow(entry)
             row:ClearAllPoints()
-            row:SetPoint('TOPLEFT', x, -(top + y))
-            row:SetWidth(width)
+            row:SetPoint('TOPLEFT', x + inset, -(top + y))
+            row:SetWidth(width - 2 * inset)
             row.Label:SetText(text('news.' .. self.entries[entry].id))
             row:Show()
             y = y + ROW_HEIGHT
