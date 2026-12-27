@@ -108,13 +108,20 @@ CraftwrightSwitchMixin = {}
 function CraftwrightSwitchMixin:SetOn(on)
     self:SetChecked(on)
     self.Knob:ClearAllPoints()
+    local shade = 1
     if on then
         self.Knob:SetPoint('RIGHT', -2, 0)
-        self.Track:SetVertexColor(Config.accent:GetRGB())
+        local r, g, b = Config.accent:GetRGB()
+        self.Track:SetVertexColor(r, g, b)
+        -- A white knob disappears on a very light color, such as Priest's or Rogue's.
+        if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.85 then
+            shade = 0.15
+        end
     else
         self.Knob:SetPoint('LEFT', 2, 0)
         self.Track:SetVertexColor(0.35, 0.35, 0.35)
     end
+    self.Knob:SetVertexColor(shade, shade, shade)
 end
 
 function CraftwrightSwitchMixin:OnClick()
