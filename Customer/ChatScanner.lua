@@ -733,11 +733,12 @@ end
 function Craftwright.Scanner.GetQuantities(message)
     local ids = {}
     -- Put a mark in place of each link, so that the digits and names inside don't count.
-    local text = message:gsub('|Hitem:(%d+)[^|]*|h%[.-%]|h', function(itemID)
+    -- The matcher gives us the message in lower case, so take both.
+    local text = message:gsub('|[Hh]item:(%d+)[^|]*|h%[.-%]|h', function(itemID)
         table.insert(ids, tonumber(itemID))
         return '\1'
     end)
-    text = text:gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|cn[^:|]*:', ''):gsub('|r', '')
+    text = text:gsub('|[Cc]%x%x%x%x%x%x%x%x', ''):gsub('|[Cc][Nn][^:|]*:', ''):gsub('|[Rr]', '')
 
     local parts = {} -- The text around the links
     for part in (text .. '\1'):gmatch('([^\1]*)\1') do
@@ -1351,6 +1352,9 @@ local function handleResponse(message, customer, crafterInfo, itemID, recipeInfo
     end
     if response.greeting_sent then
         -- We already messaged the customer about this craft
+        if quantity then
+            CraftwrightCraftingOrderPage:ShowGeneric() -- The list shows how many.
+        end
         return
     end
 
