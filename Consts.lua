@@ -177,6 +177,7 @@ Craftwright.CONST.DEFAULT_SETTINGS = {
     minimap_button_angle = 200, -- Degrees, counterclockwise from the right
     hide_addon_toggle_button = false,
     login_reminder = true,
+    worth_learning_tab = true,
     new_recipe_popup = true,
     permissive_matching = false,
     show_chat_orders_tab = true,

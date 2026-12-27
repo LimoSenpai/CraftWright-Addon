@@ -1,6 +1,6 @@
 -- The items that customers ask for and none of your characters can make.
 --
--- They have a tab of their own, and a button leaves only these in the request list
+-- They have a tab of their own, and a checkbox in Analytics Options leaves only these in the request list
 -- below the orders.
 local Craftwright = select(2, ...)
 
@@ -85,7 +85,7 @@ function WorthLearning.Get()
     return items
 end
 
--- The seen items for the request list, after the button.
+-- The seen items for the request list, after the checkbox.
 function WorthLearning.FilterSeenItems(seenItems)
     if not Craftwright.DB.analytics.only_missing then
         return seenItems
@@ -323,62 +323,16 @@ Craftwright.Views:Add(VIEW, L('Worth learning'), function()
     end)
     Refresh(view)
     return view
-end)
+end, 'worth_learning_tab')
 
 -------------------------------------------------------------------------------
--- The button above the lists
+-- The request list, which 'Analytics Options' can filter
 -------------------------------------------------------------------------------
-
-local button = nil
-
--- Only with analytics on, and only above the orders. The line under it shows that the
--- request list is filtered.
-function WorthLearning.UpdateButton()
-    if not button then
-        return
-    end
-    local browse = CraftwrightCraftingOrderPage.BrowseFrame
-    local shown = Craftwright.DB.analytics.enabled and Craftwright.Views:IsOpen('orders') and true or false
-    button:SetShown(shown)
-    button.Underline:SetShown(Craftwright.DB.analytics.only_missing and true or false)
-
-    -- Sits between these two, without leaving a gap while it is away.
-    browse.CustomExplanationsButton:ClearAllPoints()
-    browse.CustomExplanationsButton:SetPoint('RIGHT', shown and button or browse.ResetAnalyticsButton, 'LEFT', -5, 0)
-end
 
 Craftwright.Utils.onLoad(function()
-    local browse = CraftwrightCraftingOrderPage.BrowseFrame
-    button = CreateFrame('Button', nil, browse, 'UIPanelButtonTemplate')
-    button:SetText(L('worth.button'))
-    button:SetSize(button:GetTextWidth() + 24, 22)
-    button:SetPoint('RIGHT', browse.ResetAnalyticsButton, 'LEFT', -5, 0)
-
-    button.Underline = button:CreateTexture(nil, 'OVERLAY')
-    button.Underline:SetPoint('BOTTOMLEFT', 2, 0)
-    button.Underline:SetPoint('BOTTOMRIGHT', -2, 0)
-    button.Underline:SetHeight(2)
-    button.Underline:SetColorTexture(1, 0.82, 0)
-
-    button:SetScript('OnClick', function()
-        Craftwright.DB.analytics.only_missing = not Craftwright.DB.analytics.only_missing
-        PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-        WorthLearning.UpdateButton()
-        CraftwrightCraftingOrderPage:UpdateAnalytics()
-    end)
-    button:SetScript('OnEnter', function(self)
-        GameTooltip:SetOwner(self, 'ANCHOR_TOP')
-        GameTooltip:SetText(L('worth.button.tooltip'), 1, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    button:SetScript('OnLeave', function()
-        GameTooltip:Hide()
-    end)
     Craftwright.Events:Register('WORTH_LEARNING_CHANGED', function()
         if Craftwright.DB.analytics.only_missing then
             CraftwrightCraftingOrderPage:UpdateAnalytics()
         end
     end)
-    Craftwright.Events:Emit('SKIN_FRAME', 'WorthButton', button)
-    WorthLearning.UpdateButton()
 end)
