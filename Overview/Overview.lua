@@ -192,7 +192,11 @@ local function DescribePatronCount(good)
     local text = Good(string.format(L('overview.patron.count'), #good))
     local knowledge = good[1].order.knowledge
     local icon = knowledge and C_Item.GetItemIconByID(knowledge)
-    return icon and text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14) or text
+    if icon then
+        text = text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14)
+    end
+    -- So that you know to point at it.
+    return text .. ' ' .. CreateSimpleTextureMarkup('Interface\\FriendsFrame\\InformationIcon', 14, 14)
 end
 
 -------------------------------------------------------------------------------
@@ -363,8 +367,8 @@ function CraftwrightOverviewCardMixin:OnEnter()
         if count.supplied > 0 then
             GameTooltip:AddLine(string.format(L('overview.patron.supplied'), count.supplied), 1, 1, 1)
         end
-        GameTooltip:AddLine(Muted(string.format(
-            L('overview.patron.checked'), FormatDuration(GetServerTime() - crafter.patron.time))))
+        GameTooltip:AddLine(string.format(
+            L('overview.patron.last_updated'), FormatDuration(GetServerTime() - crafter.patron.time)), 1, 0.82, 0)
     end
     GameTooltip:Show()
 end

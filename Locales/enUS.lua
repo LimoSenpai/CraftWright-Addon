@@ -510,6 +510,7 @@ Craftwright.L = {
     ['worth.nothing'] = 'Nothing: you can make all that was asked for',
     ['worth.only'] = "Only what I can't make",
     ['worth.only.tooltip'] = 'Shows only the requested items that none of your characters can make.',
+    ['overview.patron.last_updated'] = 'Last updated %s ago', -- duration
     ['overview.patron.updated'] = '%d recommended, last updated %s ago', -- count, duration
     ['overview.patron.unseen'] = 'Open the profession at a crafting table with %s to see them here.', -- character
     ['overview.nobody_waiting'] = 'Nothing is waiting on your other characters.',
