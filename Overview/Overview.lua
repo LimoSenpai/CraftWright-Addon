@@ -197,16 +197,18 @@ local function GetStalePatrons(crafters)
     return stale
 end
 
--- So that you know to point at it.
-local function PatronInfoMark()
-    return CreateSimpleTextureMarkup('Interface\\FriendsFrame\\InformationIcon', 14, 14)
+-- So that you know to point at it: an 'i', or a '!' when the list is old.
+local function PatronMark(stale)
+    local icon = stale and 'Interface\\GossipFrame\\AvailableQuestIcon'
+        or 'Interface\\FriendsFrame\\InformationIcon'
+    return CreateSimpleTextureMarkup(icon, 14, 14)
 end
 
 -- With the icon of the best knowledge among the rewards. Those orders come first.
 local function DescribePatronCount(good, stale)
     if #good == 0 then
         -- All done, but there may be new ones by now.
-        return stale and Warning(L('overview.patron.check')) .. ' ' .. PatronInfoMark() or ''
+        return stale and Warning(L('overview.patron.check')) .. ' ' .. PatronMark(stale) or ''
     end
     local text = Good(string.format(L('overview.patron.count'), #good))
     local knowledge = good[1].order.knowledge
@@ -214,9 +216,7 @@ local function DescribePatronCount(good, stale)
     if icon then
         text = text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14)
     end
-    -- One mark is enough: the '!' takes the place of the 'i' when the list is old.
-    local mark = stale and CreateSimpleTextureMarkup('Interface\\GossipFrame\\AvailableQuestIcon', 14, 14)
-    return text .. ' ' .. (mark or PatronInfoMark())
+    return text .. ' ' .. PatronMark(stale)
 end
 
 -------------------------------------------------------------------------------
