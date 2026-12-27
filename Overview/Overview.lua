@@ -268,8 +268,8 @@ local function ShowLoginReminder()
     end
     -- Once a day for each character, so that relogging does not bring it back.
     local me, today = Craftwright.GetPlayerName(true), date('%Y-%m-%d')
-    Craftwright.DB.login_reminder_shown = Craftwright.DB.login_reminder_shown or {}
-    local shown = Craftwright.DB.login_reminder_shown
+    -- In the settings, since Craftwright.DB itself is not saved.
+    local shown = Craftwright.Utils.saved(Craftwright.DB.settings, 'login_reminder_shown', {})
     if shown[me] == today then
         return
     end
