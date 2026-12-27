@@ -228,6 +228,15 @@ local function GetColumns()
             end,
         },
         {
+            type = 'switch',
+            key = 'worth_learning_tab',
+            name = L('worth.tab.show'),
+            tooltip = L('worth.tab.show.tooltip'),
+            OnChange = function()
+                Craftwright.Views:UpdateTabs()
+            end,
+        },
+        {
             type = 'slider',
             key = 'show_button_height',
             name = L('Show button height'),

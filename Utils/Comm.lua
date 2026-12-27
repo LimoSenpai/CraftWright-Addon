@@ -1105,7 +1105,7 @@ function IgnoreOfflineMessages:new(targets, encoded)
 
     self.filter = CreateOfflineChatFilter(self.filtered)
 
-    ChatFrame_AddMessageEventFilter('CHAT_MSG_SYSTEM', self.filter)
+    ChatFrameUtil.AddMessageEventFilter('CHAT_MSG_SYSTEM', self.filter)
 
     return self
 end
@@ -1114,7 +1114,7 @@ function IgnoreOfflineMessages:Clear()
     -- 30 is hopefully overkill here, but it's not really harmful as people are
     -- not likely to message their own offline alts manually.
     C_Timer.After(30, function()
-        ChatFrame_RemoveMessageEventFilter('CHAT_MSG_SYSTEM', self.filter)
+        ChatFrameUtil.RemoveMessageEventFilter('CHAT_MSG_SYSTEM', self.filter)
     end)
 end
 

@@ -107,7 +107,7 @@ function Craftwright.Utils.SendResponses(responses, customer)
     -- Tell the customer's addons that this whisper comes from an addon, so they can filter it.
     C_ChatInfo.SendAddonMessage('robots.txt', 'Q:Craftwright', 'WHISPER', customer)
     for _, response in pairs(responses) do
-        SendChatMessage(response, 'WHISPER', select(2, GetDefaultLanguage()), customer)
+        C_ChatInfo.SendChatMessage(response, 'WHISPER', select(2, GetDefaultLanguage()), customer)
     end
 end
 

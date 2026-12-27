@@ -69,6 +69,7 @@ Overview/Overview.xml
 Customer/RequestGraph.xml
 
 Customer/OrderPage.xml
+Overview/WorthLearning.lua
 
 Settings/Settings.xml
 

@@ -192,7 +192,11 @@ local function DescribePatronCount(good)
     local text = Good(string.format(L('overview.patron.count'), #good))
     local knowledge = good[1].order.knowledge
     local icon = knowledge and C_Item.GetItemIconByID(knowledge)
-    return icon and text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14) or text
+    if icon then
+        text = text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14)
+    end
+    -- So that you know to point at it.
+    return text .. ' ' .. CreateSimpleTextureMarkup('Interface\\FriendsFrame\\InformationIcon', 14, 14)
 end
 
 -------------------------------------------------------------------------------
@@ -262,6 +266,14 @@ local function ShowLoginReminder()
     if Craftwright.DB.settings.login_reminder == false then
         return
     end
+    -- Once a day for each character, so that relogging does not bring it back.
+    local me, today = Craftwright.GetPlayerName(true), date('%Y-%m-%d')
+    -- In the settings, since Craftwright.DB itself is not saved.
+    local shown = Craftwright.Utils.saved(Craftwright.DB.settings, 'login_reminder_shown', {})
+    if shown[me] == today then
+        return
+    end
+
     local full, others = DescribeFull()
     if full == '' then
         return
@@ -276,6 +288,7 @@ local function ShowLoginReminder()
     end
     window:SetHeight(height)
     window:Show()
+    shown[me] = today
 end
 
 -- Only at login, not after a /reload or a loading screen. By then Warband.lua has read
@@ -354,8 +367,8 @@ function CraftwrightOverviewCardMixin:OnEnter()
         if count.supplied > 0 then
             GameTooltip:AddLine(string.format(L('overview.patron.supplied'), count.supplied), 1, 1, 1)
         end
-        GameTooltip:AddLine(Muted(string.format(
-            L('overview.patron.checked'), FormatDuration(GetServerTime() - crafter.patron.time))))
+        GameTooltip:AddLine(string.format(
+            L('overview.patron.last_updated'), FormatDuration(GetServerTime() - crafter.patron.time)), 1, 0.82, 0)
     end
     GameTooltip:Show()
 end
@@ -771,7 +784,10 @@ function CraftwrightOverviewMixin:DescribePatronOrders(crafters)
     for _, crafter in ipairs(crafters) do
         if crafter.own and crafter.current then
             first = first or crafter
-            checked = checked or crafter.patron
+            -- The one seen longest ago, so that we don't promise too much.
+            if crafter.patron and (not checked or crafter.patron.time < checked.time) then
+                checked = crafter.patron
+            end
         end
     end
     if not checked then
@@ -779,12 +795,12 @@ function CraftwrightOverviewMixin:DescribePatronOrders(crafters)
     end
 
     local good = PatronOrders:GetGood(crafters)
+    local ago = FormatDuration(GetServerTime() - checked.time)
     if #good == 0 then
-        local ago = FormatDuration(GetServerTime() - checked.time)
         return Muted(L('No recommended orders') .. ', ' .. string.format(L('overview.patron.checked'), ago))
     end
 
-    local lines = {}
+    local lines = { Muted(string.format(L('overview.patron.updated'), #good, ago)) }
     for i, entry in ipairs(good) do
         if i == MAX_PATRON_ORDERS and #good > MAX_PATRON_ORDERS then
             table.insert(lines, Muted(string.format(L('overview.more_items'), #good - i + 1)))
@@ -839,7 +855,7 @@ end
 
 function CraftwrightOverviewMixin:DescribeRequests(crafters)
     local patronOrders = math.min(#PatronOrders:GetGood(crafters), MAX_PATRON_ORDERS)
-    local maxRequests = MAX_REQUESTS - math.max(0, patronOrders - 1)
+    local maxRequests = MAX_REQUESTS - patronOrders -- With the line above the orders
     if not Craftwright.DB.analytics.enabled then
         return Muted(L('overview.no_analytics'))
     end

@@ -455,7 +455,7 @@ end
 function CraftwrightHistoryRowMixin:OnClick(button)
     local entry = self.entry
     if button == 'LeftButton' then
-        ChatFrame_SendTell(entry.customer, DEFAULT_CHAT_FRAME)
+        ChatFrameUtil.SendTell(entry.customer, DEFAULT_CHAT_FRAME)
         return
     end
 

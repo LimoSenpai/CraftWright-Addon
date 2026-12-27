@@ -109,12 +109,12 @@ function Craftwright.GreetCustomer(button, order)
             CraftwrightCraftingOrderPage:ShowGeneric()
         else
             -- After sending the initial greeting, subsequent clicks open a chat with the customer.
-            ChatFrame_SendTell(order.customerName, DEFAULT_CHAT_FRAME)
+            ChatFrameUtil.SendTell(order.customerName, DEFAULT_CHAT_FRAME)
         end
     elseif button == "MiddleButton" then
         -- Middle button to begin chat without the generated greeting
         response.greeting_sent = true
-        ChatFrame_SendTell(order.customerName, DEFAULT_CHAT_FRAME)
+        ChatFrameUtil.SendTell(order.customerName, DEFAULT_CHAT_FRAME)
     elseif button == "RightButton" then
         Craftwright.DismissOrder(order);
     end
@@ -170,7 +170,8 @@ local function AddNeed(tooltip, name, info, result)
     local isTop = quality == info.need.top;
     local text = cost == 0 and L("concentration.none") or string.format(L("concentration.about"), cost);
     if not isTop then
-        text = string.format(L("concentration.only_quality"), quality, text);
+        text = string.format(L("concentration.only_quality"), quality, text)
+            .. Craftwright.ConcentrationNeed.QualityIcon(info.recipeID, quality);
     elseif info.amount and info.amount < cost then
         text = string.format(L("concentration.enough_in"), text,
             Craftwright.Utils.FormatDuration((cost - info.amount) * info.per));
@@ -1308,8 +1309,12 @@ function CraftwrightAnalyticsTableMixin:Refresh()
     self.ScrollBox:Show();
 
     local seenItems = Craftwright.DB.analytics.seen_items;
+    if seenItems then
+        seenItems = Craftwright.WorthLearning.FilterSeenItems(seenItems);
+    end
     if not seenItems or not next(seenItems) then
         Craftwright.RequestGraph:Update({});
+        self.ScrollBox:SetDataProvider(CreateDataProvider());
         self.ResultsText:SetText(L("No analytics data"));
         self.ResultsText:Show();
         return;
@@ -1392,6 +1397,19 @@ function Craftwright_ResetAnalyticsButtonMixin:OnLoad()
                 end
 
                 rootDescription:CreateCheckbox(L("Gather Analytics"), IsSelected, SetSelected);
+            end
+            do
+                local function IsSelected()
+                    return Craftwright.DB.analytics.only_missing;
+                end
+
+                local function SetSelected()
+                    Craftwright.DB.analytics.only_missing = not Craftwright.DB.analytics.only_missing;
+                    CraftwrightCraftingOrderPage:UpdateAnalytics();
+                end
+
+                local checkbox = rootDescription:CreateCheckbox(L("worth.only"), IsSelected, SetSelected);
+                checkbox:SetEnabled(function() return Craftwright.DB.analytics.enabled end);
             end
             rootDescription:CreateTitle(L("Reset Data"));
             AddClearAnalytics(rootDescription);
@@ -2390,19 +2408,21 @@ function Craftwright.HideOrdersPage()
 end
 
 function Craftwright.ToggleOrdersPage()
-    if Craftwright.Frames.OrdersPage:IsShown() then
-        Craftwright.HideOrdersPage();
-    else
-        Craftwright.ShowOrdersPage();
-    end
+    Craftwright.ToggleView("orders");
 end
 
--- One of the other tabs of the same page, such as 'professions'
+-- One of the tabs of the page, such as 'orders' or 'professions'. Only closes it when
+-- that tab is what you are looking at.
 function Craftwright.ToggleView(key)
     local page = Craftwright.Frames.OrdersPage;
-    if page:IsShown() and Craftwright.Views:IsOpen(key) then
-        Craftwright.HideOrdersPage();
-        return
+    if page:IsShown() then
+        if ProfessionsFrame:IsShown() and not parked and not InCombatLockdown() then
+            -- The profession window was opened afterwards and may cover ours.
+            Craftwright.HideOrdersPage();
+        elseif Craftwright.Views:IsOpen(key) then
+            Craftwright.HideOrdersPage();
+            return
+        end
     end
     Craftwright.ShowOrdersPage();
     if page:IsShown() then

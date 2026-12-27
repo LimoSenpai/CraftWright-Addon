@@ -16,8 +16,9 @@ local views = { { key = ORDERS, title = L('Orders') } }
 local current = ORDERS
 
 -- Create: makes the frame of the view. Called the first time it is opened.
-function Views:Add(key, title, Create)
-    table.insert(views, { key = key, title = title, Create = Create })
+-- setting: the tab is only there while this setting is on.
+function Views:Add(key, title, Create, setting)
+    table.insert(views, { key = key, title = title, Create = Create, setting = setting })
 end
 
 local function ShowOrders(shown)
@@ -61,6 +62,28 @@ function Views:OpenOrders()
     self:Open(ORDERS)
 end
 
+-- Lines up the tabs that are turned on, and the addon toggle button after them.
+function Views:UpdateTabs()
+    local browse = CraftwrightCraftingOrderPage.BrowseFrame
+    local last = nil
+    for _, view in ipairs(views) do
+        local shown = not view.setting or Craftwright.DB.settings[view.setting] ~= false
+        view.tab:SetShown(shown)
+        if shown then
+            view.tab:ClearAllPoints()
+            if last then
+                view.tab:SetPoint('LEFT', last, 'RIGHT', 2, 0)
+            else
+                view.tab:SetPoint('BOTTOMLEFT', browse, 'TOPLEFT', 64, -57) -- Beside the portrait
+            end
+            last = view.tab
+        elseif view.key == current then
+            self:OpenOrders()
+        end
+    end
+    browse.AddonToggleButton:SetPoint('LEFT', last, 'RIGHT', 12, 0)
+end
+
 Craftwright_ViewTabMixin = {}
 
 function Craftwright_ViewTabMixin:Init(view)
@@ -86,13 +109,8 @@ Craftwright.Utils.onLoad(function()
     browse.viewTabs = {}
     for i, view in ipairs(views) do
         local tab = CreateFrame('Button', nil, browse, 'Craftwright_ViewTabTemplate')
-        if i == 1 then
-            tab:SetPoint('BOTTOMLEFT', browse, 'TOPLEFT', 64, -57) -- Beside the portrait
-        else
-            tab:SetPoint('LEFT', browse.viewTabs[i - 1], 'RIGHT', 2, 0)
-        end
         tab:Init(view)
         browse.viewTabs[i] = tab
     end
-    browse.AddonToggleButton:SetPoint('LEFT', browse.viewTabs[#views], 'RIGHT', 12, 0)
+    Views:UpdateTabs()
 end)
