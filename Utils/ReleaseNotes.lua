@@ -6,7 +6,7 @@ local function L(id)
     return Craftwright.LOCAL:GetText(id);
 end
 
-Craftwright.CONST.CURRENT_VERSION = 'v1.0.0';
+Craftwright.CONST.CURRENT_VERSION = 'v1.1.0';
 
 -- Linked accounts only talk to each other if this is the same on both. Raise it when the
 -- messages between them change, not with every release.
@@ -44,6 +44,17 @@ local MEDIA = 'Interface\\AddOns\\Craftwright\\Media\\';
 local ICONS = 'Interface\\Icons\\';
 
 local RELEASES = {
+    {
+        version = 'v1.1.0',
+        { group = 'new', id = 'concentration', icon = ICONS .. 'Trade_Engineering' },
+        { group = 'new', id = 'worth_learning', icon = ICONS .. 'INV_Scroll_03' },
+        { group = 'new', id = 'multi_item', icon = ICONS .. 'INV_Letter_15' },
+        { group = 'new', id = 'patron_updated', icon = ICONS .. 'INV_Misc_Note_01' },
+        { group = 'fixed', id = 'button_orders' },
+        { group = 'fixed', id = 'concentration_window' },
+        { group = 'more', id = 'chat_functions' },
+        { group = 'more', id = 'red_anvil', icon = MEDIA .. 'minimap.tga' },
+    },
     {
         version = 'v1.0.0',
         { group = 'craftscan', id = 'cs_import', icon = ICONS .. 'INV_Misc_GroupNeedMore' },
