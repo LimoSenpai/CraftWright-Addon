@@ -184,10 +184,29 @@ local function DescribeNextUp()
     )
 end
 
+local PATRON_STALE = 24 * 60 * 60 -- Seconds, after which the list should be looked at again
+
+-- The crafters whose Patron orders we have not seen for a day.
+local function GetStalePatrons(crafters)
+    local stale = {}
+    for _, crafter in ipairs(crafters) do
+        if crafter.current and crafter.patron and GetServerTime() - crafter.patron.time >= PATRON_STALE then
+            table.insert(stale, crafter)
+        end
+    end
+    return stale
+end
+
+-- So that you know to point at it.
+local function PatronInfoMark()
+    return CreateSimpleTextureMarkup('Interface\\FriendsFrame\\InformationIcon', 14, 14)
+end
+
 -- With the icon of the best knowledge among the rewards. Those orders come first.
-local function DescribePatronCount(good)
+local function DescribePatronCount(good, stale)
     if #good == 0 then
-        return ''
+        -- All done, but there may be new ones by now.
+        return stale and Warning(L('overview.patron.check')) .. ' ' .. PatronInfoMark() or ''
     end
     local text = Good(string.format(L('overview.patron.count'), #good))
     local knowledge = good[1].order.knowledge
@@ -195,8 +214,10 @@ local function DescribePatronCount(good)
     if icon then
         text = text .. ' ' .. CreateSimpleTextureMarkup(icon, 14, 14)
     end
-    -- So that you know to point at it.
-    return text .. ' ' .. CreateSimpleTextureMarkup('Interface\\FriendsFrame\\InformationIcon', 14, 14)
+    if stale then
+        text = text .. ' ' .. CreateSimpleTextureMarkup('Interface\\GossipFrame\\AvailableQuestIcon', 14, 14)
+    end
+    return text .. ' ' .. PatronInfoMark()
 end
 
 -------------------------------------------------------------------------------
@@ -339,8 +360,10 @@ end
 
 -- Explains the number of Patron orders.
 function CraftwrightOverviewCardMixin:OnEnter()
-    local good = PatronOrders:GetGood(Warband:GetCrafters(self.profession))
-    if #good == 0 then
+    local all = Warband:GetCrafters(self.profession)
+    local good = PatronOrders:GetGood(all)
+    local stale = GetStalePatrons(all)
+    if #good == 0 and #stale == 0 then
         return
     end
     local crafters, counts = {}, {}
@@ -357,7 +380,7 @@ function CraftwrightOverviewCardMixin:OnEnter()
     end
 
     GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
-    GameTooltip:SetText(L('Recommended Patron orders'))
+    GameTooltip:SetText(L(#good > 0 and 'Recommended Patron orders' or 'overview.patron.check'))
     for _, crafter in ipairs(crafters) do
         local count = counts[crafter.key]
         GameTooltip:AddDoubleLine(CharacterName(crafter), count.good, 1, 1, 1, 1, 1, 1)
@@ -369,6 +392,15 @@ function CraftwrightOverviewCardMixin:OnEnter()
         end
         GameTooltip:AddLine(string.format(
             L('overview.patron.last_updated'), FormatDuration(GetServerTime() - crafter.patron.time)), 1, 0.82, 0)
+    end
+    if #stale > 0 then
+        GameTooltip:AddLine(' ')
+        for _, crafter in ipairs(stale) do
+            GameTooltip:AddDoubleLine(CharacterName(crafter), string.format(
+                L('overview.patron.last_updated'), FormatDuration(GetServerTime() - crafter.patron.time)),
+                1, 1, 1, 1, 0.82, 0)
+        end
+        GameTooltip:AddLine(L('overview.patron.stale'), 1, 0.76, 0.28, true)
     end
     GameTooltip:Show()
 end
@@ -394,8 +426,9 @@ function CraftwrightOverviewCardMixin:Refresh()
         learning and Muted(string.format('%d / %d', crafter.skill, crafter.max_skill)) or ''
     )
     local patron = PatronOrders:GetGood(crafters)
-    self.Patron:SetText(DescribePatronCount(patron))
-    self.ToDo:SetText(current and ToDo(crafter, #patron > 0) or '')
+    local stale = #GetStalePatrons(crafters) > 0
+    self.Patron:SetText(DescribePatronCount(patron, stale))
+    self.ToDo:SetText(current and ToDo(crafter, #patron > 0 or stale) or '')
 
     local concentration = current and crafter.concentration
     self.Bar:SetShown(concentration and true or false)

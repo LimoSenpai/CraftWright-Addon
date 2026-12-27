@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 'Professions' asks you to check the Patron orders when they have not been updated for a day: 'Check Patron Orders' if none are left, or an exclamation mark beside the number if some are.
 - The release notes window highlights what is new in yellow.
 - The release notes window can be shared with other LimoUI addons: if several were updated, one window opens with a list of them at its left.
 
