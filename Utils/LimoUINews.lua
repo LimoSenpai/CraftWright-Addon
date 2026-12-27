@@ -18,7 +18,7 @@
 --   LimoUINews:Announce(name)       -- At login, if the addon has news. Waits for the others.
 --   LimoUINews:Show(name, version)  -- The player asks for the notes of one addon.
 
-local VERSION = 1
+local VERSION = 2
 
 if LimoUINews and LimoUINews.VERSION >= VERSION then
     return
@@ -321,12 +321,13 @@ function Window:ShowRelease(addon, index)
     self:SetHeight(height)
     self:Select(1)
 
-    -- One addon paints the window, whoever is shown in it.
+    -- One addon paints the window, whoever is shown in it, for as long as the game runs.
+    -- A second one would paint over it.
     for _, other in ipairs(self.shown) do
-        if other.skin then
-            other.skin(self)
-            break
-        end
+        self.painter = self.painter or other.skin
+    end
+    if self.painter then
+        self.painter(self)
     end
 end
 
