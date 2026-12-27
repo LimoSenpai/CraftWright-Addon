@@ -502,6 +502,7 @@ Craftwright.L = {
     ['overview.patron.supplied'] = '%d without adding materials',
     ['overview.patron.checked'] = 'checked %s ago', -- duration
     ['overview.patron.left'] = '%s left', -- duration
+    ['overview.patron.updated'] = '%d recommended, last updated %s ago', -- count, duration
     ['overview.patron.unseen'] = 'Open the profession at a crafting table with %s to see them here.', -- character
     ['overview.nobody_waiting'] = 'Nothing is waiting on your other characters.',
     ['overview.and'] = '%s and %s', -- profession, profession

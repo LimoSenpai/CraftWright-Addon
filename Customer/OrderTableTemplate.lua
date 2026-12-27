@@ -241,7 +241,8 @@ function CraftwrightCrafterTableCellItemNameMixin:Populate(rowData, dataIndex)
 
         local qualityColor = item:GetItemQualityColor().color;
         local itemName = qualityColor:WrapTextInColorCode(item:GetItemName());
-        self.Text:SetText(Craftwright.AddSparkMark(response.recipeID, itemName));
+        local count = response.quantity and response.quantity .. "x " or "";
+        self.Text:SetText(count .. Craftwright.AddSparkMark(response.recipeID, itemName));
     end);
 end
 

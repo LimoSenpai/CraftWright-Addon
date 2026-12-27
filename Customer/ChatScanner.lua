@@ -696,6 +696,65 @@ Craftwright.Events:Register('TRADESKILL_OPENED', function()
     Craftwright.DoOnceForTag(ppInfo.professionID, UpdateAnalyticsProfIDs)
 end)
 
+-- How many they want of each linked item: '2x [Ring]', 'x2 [Ring]', '2 [Ring]' or
+-- '[Ring] x2'. Returns { [itemID] = count } for those who want more than one.
+local MAX_QUANTITY = 20 -- A bare number above this is more likely an item level or such.
+local TIMES = { '[xX]', '\195\151' } -- The letter, and the multiplication sign
+
+local function ToCount(digits)
+    local count = tonumber(digits)
+    return count and count >= 2 and count <= MAX_QUANTITY and count or nil
+end
+
+local function CountBefore(text)
+    for _, times in ipairs(TIMES) do
+        local digits = text:match('%f[%w](%d+)%s*' .. times .. '%s*$') or text:match('%f[%w]' .. times .. '%s*(%d+)%s*$')
+        if digits then
+            return ToCount(digits)
+        end
+    end
+    -- A number on its own, not part of 'q5', '+5' or '1-2'.
+    local digits = text:match('^%s*(%d+)%s+$') or text:match('[%s:,](%d+)%s+$')
+        or text:match('%f[%w](%d+)%s+of%s*$')
+    return digits and ToCount(digits)
+end
+
+-- isLast: no other item follows, so '2x' can only mean the one before it.
+local function CountAfter(text, isLast)
+    for _, times in ipairs(TIMES) do
+        local digits = text:match('^%s*' .. times .. '%s*(%d+)%f[%W]')
+            or (isLast and text:match('^%s*(%d+)%s*' .. times .. '%f[%W]'))
+        if digits then
+            return ToCount(digits)
+        end
+    end
+end
+
+function Craftwright.Scanner.GetQuantities(message)
+    local ids = {}
+    -- Put a mark in place of each link, so that the digits and names inside don't count.
+    local text = message:gsub('|Hitem:(%d+)[^|]*|h%[.-%]|h', function(itemID)
+        table.insert(ids, tonumber(itemID))
+        return '\1'
+    end)
+    text = text:gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|cn[^:|]*:', ''):gsub('|r', '')
+
+    local parts = {} -- The text around the links
+    for part in (text .. '\1'):gmatch('([^\1]*)\1') do
+        table.insert(parts, part)
+    end
+
+    local quantities = {}
+    local takenByPrevious = false
+    for i, itemID in ipairs(ids) do
+        local before = not takenByPrevious and CountBefore(parts[i]) or nil
+        local after = not before and CountAfter(parts[i + 1], i == #ids) or nil
+        takenByPrevious = after ~= nil
+        quantities[itemID] = before or after
+    end
+    return quantities
+end
+
 -- Returns the crafterInfo, itemID and recipeInfo of the match. If the message
 -- links more items that we can craft, a list with the same for each of them
 -- follows.
@@ -732,6 +791,7 @@ local function GetCrafterForMessage(customer, message, overrides)
     local first = nil
     local others = nil
     local seenRecipes = {}
+    local quantities = Craftwright.Scanner.GetQuantities(message)
     for itemIDStr in string.gmatch(message, 'item:(%d+):') do
         itemFound = true
         local itemID = tonumber(itemIDStr)
@@ -746,6 +806,7 @@ local function GetCrafterForMessage(customer, message, overrides)
                     crafterInfo = crafterInfo,
                     itemID = itemID,
                     recipeInfo = GetRequestID(message, crafterInfo, profConfig),
+                    quantity = quantities[itemID],
                 }
                 if not first then
                     first = match
@@ -758,7 +819,7 @@ local function GetCrafterForMessage(customer, message, overrides)
     end
 
     if first then
-        return first.crafterInfo, first.itemID, first.recipeInfo, others
+        return first.crafterInfo, first.itemID, first.recipeInfo, others, first.quantity
     end
 
     if itemFound and (not overrides or not overrides.forceCrafterInfo) then
@@ -1283,6 +1344,11 @@ local function handleResponse(message, customer, crafterInfo, itemID, recipeInfo
     local responses = saved(customerInfo, 'responses', {})
     local response = saved(responses, responseID, {})
     local firstInteraction = not next(response)
+    local quantity = request.quantities[responseID]
+    -- A later message without a number does not take it back once we have replied.
+    if quantity or not response.greeting_sent then
+        response.quantity = quantity
+    end
     if response.greeting_sent then
         -- We already messaged the customer about this craft
         return
@@ -1359,7 +1425,8 @@ local function handleResponse(message, customer, crafterInfo, itemID, recipeInfo
                     string.format(
                         '%s\n%s%s (%s)',
                         Craftwright.ColorizePlayerName(customer, customerInfo.guid),
-                        itemLink and Craftwright.AddSparkMark(recipeID, itemLink)
+                        itemLink and (response.quantity and response.quantity .. 'x ' or '')
+                                .. Craftwright.AddSparkMark(recipeID, itemLink)
                             or Craftwright.Utils.ColorizeProfessionName(
                                 profInfo.parentProfessionID,
                                 profInfo.parentProfessionName
@@ -1463,7 +1530,7 @@ function Craftwright.OnMessage(event, message, customer, customerGuid, overrides
         overrides.customerStartedInteraction = true
     end
 
-    local crafterInfo, itemID, recipeInfo, others =
+    local crafterInfo, itemID, recipeInfo, others, quantity =
         GetCrafterForMessage(customer, message, overrides)
     if not crafterInfo then
         -- Not a request, but it may be someone we talked to earlier.
@@ -1481,22 +1548,23 @@ function Craftwright.OnMessage(event, message, customer, customerGuid, overrides
     end
     Craftwright.ForgetPastCustomer(customer) -- Their new order counts now.
 
-    local request = { positions = {}, openOrders = 0 }
+    local request = { positions = {}, openOrders = 0, quantities = {} }
     local open = {}
     for _, order in ipairs(GetOpenOrders(customer)) do
         open[order.responseID] = true
     end
-    local function AddToRequest(position, crafterInfo, recipeInfo)
+    local function AddToRequest(position, crafterInfo, recipeInfo, quantity)
         local responseID = GetResponseID(crafterInfo, recipeInfo)
+        request.quantities[responseID] = quantity
         local response = customerInfo.responses and customerInfo.responses[responseID]
         request.positions[responseID] = position
         if not response or not response.greeting_sent then
             open[responseID] = true
         end
     end
-    AddToRequest(1, crafterInfo, recipeInfo)
+    AddToRequest(1, crafterInfo, recipeInfo, quantity)
     for i, match in ipairs(others or {}) do
-        AddToRequest(i + 1, match.crafterInfo, match.recipeInfo)
+        AddToRequest(i + 1, match.crafterInfo, match.recipeInfo, match.quantity)
     end
     for _ in pairs(open) do
         request.openOrders = request.openOrders + 1

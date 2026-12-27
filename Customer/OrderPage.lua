@@ -109,12 +109,12 @@ function Craftwright.GreetCustomer(button, order)
             CraftwrightCraftingOrderPage:ShowGeneric()
         else
             -- After sending the initial greeting, subsequent clicks open a chat with the customer.
-            ChatFrame_SendTell(order.customerName, DEFAULT_CHAT_FRAME)
+            ChatFrameUtil.SendTell(order.customerName, DEFAULT_CHAT_FRAME)
         end
     elseif button == "MiddleButton" then
         -- Middle button to begin chat without the generated greeting
         response.greeting_sent = true
-        ChatFrame_SendTell(order.customerName, DEFAULT_CHAT_FRAME)
+        ChatFrameUtil.SendTell(order.customerName, DEFAULT_CHAT_FRAME)
     elseif button == "RightButton" then
         Craftwright.DismissOrder(order);
     end
@@ -2390,19 +2390,21 @@ function Craftwright.HideOrdersPage()
 end
 
 function Craftwright.ToggleOrdersPage()
-    if Craftwright.Frames.OrdersPage:IsShown() then
-        Craftwright.HideOrdersPage();
-    else
-        Craftwright.ShowOrdersPage();
-    end
+    Craftwright.ToggleView("orders");
 end
 
--- One of the other tabs of the same page, such as 'professions'
+-- One of the tabs of the page, such as 'orders' or 'professions'. Only closes it when
+-- that tab is what you are looking at.
 function Craftwright.ToggleView(key)
     local page = Craftwright.Frames.OrdersPage;
-    if page:IsShown() and Craftwright.Views:IsOpen(key) then
-        Craftwright.HideOrdersPage();
-        return
+    if page:IsShown() then
+        if ProfessionsFrame:IsShown() and not parked and not InCombatLockdown() then
+            -- The profession window was opened afterwards and may cover ours.
+            Craftwright.HideOrdersPage();
+        elseif Craftwright.Views:IsOpen(key) then
+            Craftwright.HideOrdersPage();
+            return
+        end
     end
     Craftwright.ShowOrdersPage();
     if page:IsShown() then

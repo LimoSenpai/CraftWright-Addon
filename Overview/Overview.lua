@@ -262,6 +262,14 @@ local function ShowLoginReminder()
     if Craftwright.DB.settings.login_reminder == false then
         return
     end
+    -- Once a day for each character, so that relogging does not bring it back.
+    local me, today = Craftwright.GetPlayerName(true), date('%Y-%m-%d')
+    Craftwright.DB.login_reminder_shown = Craftwright.DB.login_reminder_shown or {}
+    local shown = Craftwright.DB.login_reminder_shown
+    if shown[me] == today then
+        return
+    end
+
     local full, others = DescribeFull()
     if full == '' then
         return
@@ -276,6 +284,7 @@ local function ShowLoginReminder()
     end
     window:SetHeight(height)
     window:Show()
+    shown[me] = today
 end
 
 -- Only at login, not after a /reload or a loading screen. By then Warband.lua has read
@@ -771,7 +780,10 @@ function CraftwrightOverviewMixin:DescribePatronOrders(crafters)
     for _, crafter in ipairs(crafters) do
         if crafter.own and crafter.current then
             first = first or crafter
-            checked = checked or crafter.patron
+            -- The one seen longest ago, so that we don't promise too much.
+            if crafter.patron and (not checked or crafter.patron.time < checked.time) then
+                checked = crafter.patron
+            end
         end
     end
     if not checked then
@@ -779,12 +791,12 @@ function CraftwrightOverviewMixin:DescribePatronOrders(crafters)
     end
 
     local good = PatronOrders:GetGood(crafters)
+    local ago = FormatDuration(GetServerTime() - checked.time)
     if #good == 0 then
-        local ago = FormatDuration(GetServerTime() - checked.time)
         return Muted(L('No recommended orders') .. ', ' .. string.format(L('overview.patron.checked'), ago))
     end
 
-    local lines = {}
+    local lines = { Muted(string.format(L('overview.patron.updated'), #good, ago)) }
     for i, entry in ipairs(good) do
         if i == MAX_PATRON_ORDERS and #good > MAX_PATRON_ORDERS then
             table.insert(lines, Muted(string.format(L('overview.more_items'), #good - i + 1)))
@@ -839,7 +851,7 @@ end
 
 function CraftwrightOverviewMixin:DescribeRequests(crafters)
     local patronOrders = math.min(#PatronOrders:GetGood(crafters), MAX_PATRON_ORDERS)
-    local maxRequests = MAX_REQUESTS - math.max(0, patronOrders - 1)
+    local maxRequests = MAX_REQUESTS - patronOrders -- With the line above the orders
     if not Craftwright.DB.analytics.enabled then
         return Muted(L('overview.no_analytics'))
     end
