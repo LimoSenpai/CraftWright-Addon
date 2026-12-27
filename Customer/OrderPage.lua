@@ -491,6 +491,7 @@ function CraftwrightCraftingOrderPageMixin:DisableAnalytics()
     self.BrowseFrame.ResizeButton:Hide();
 
     self.BrowseFrame.OrderList:SetHeight(self.BrowseFrame.CraftersPage:GetHeight());
+    Craftwright.WorthLearning.UpdateButton();
 end
 
 function CraftwrightCraftingOrderPageMixin:EnableAnalytics()
@@ -499,6 +500,7 @@ function CraftwrightCraftingOrderPageMixin:EnableAnalytics()
     self.BrowseFrame.ResizeButton:Show();
 
     self.BrowseFrame.OrderList:SetHeight(Craftwright.DB.settings.order_list_height or 250)
+    Craftwright.WorthLearning.UpdateButton();
 end
 
 -- columns: the constants of the fixed columns, in the order they are in the table. The

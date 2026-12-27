@@ -29,9 +29,6 @@ local function ShowOrders(shown)
     -- Turning analytics on or off would bring back the tables we just hid.
     browse.ResetAnalyticsButton:SetShown(shown)
     browse.AllCraftersBar:SetShown(shown)
-    if browse.OnlyMissingCheck then
-        browse.OnlyMissingCheck:SetShown(shown)
-    end
 end
 
 function Views:Open(key)
@@ -54,6 +51,7 @@ function Views:Open(key)
         end
         view.tab:SetSelected(open)
     end
+    Craftwright.WorthLearning.UpdateButton()
 end
 
 function Views:IsOpen(key)

@@ -711,9 +711,11 @@ function onDemand.HistoryTable(list)
     TableHeaders(list)
 end
 
-function onDemand.OnlyMissing(check)
-    CheckBox(check, 2)
-    S.White(check.Label)
+function onDemand.WorthButton(button)
+    Button(button)
+    WithAccent(function(r, g, b)
+        button.Underline:SetColorTexture(r, g, b)
+    end)
 end
 
 function onDemand.Overview(overview)

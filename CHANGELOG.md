@@ -10,7 +10,7 @@
 - A left click on the floating button or minimap button opens the orders when another tab of the window is open, or when the profession window covers it, instead of closing the window.
 - The window for full concentration opens at most once a day for each character.
 - Replies and whispers use Blizzard's new chat functions.
-- Worth learning: the requested items none of your characters can make, on a tab of its own that you can sort by each column, and with a switch 'Only what I can't make' on the request list.
+- Worth learning: the requested items none of your characters can make, on a tab of its own that you can sort by each column, and with a button 'Recipes worth learning' that leaves only those in the request list.
 
 ## 1.0.0
 
