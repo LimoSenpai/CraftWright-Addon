@@ -684,6 +684,13 @@ function onDemand.ReleaseNotes(frame)
     for _, header in ipairs(frame.headers) do
         AccentText(header)
     end
+    local newBox = frame.NewBox
+    if newBox and Once(newBox) then
+        WithAccent(function(r, g, b)
+            newBox.Fill:SetColorTexture(r, g, b, 0.08)
+            newBox.Line:SetColorTexture(r, g, b, 1)
+        end)
+    end
     for _, row in ipairs(frame.rows) do
         if Once(row) then
             WithAccent(function(r, g, b)

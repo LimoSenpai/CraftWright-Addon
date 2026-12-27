@@ -156,6 +156,25 @@ function Craftwright_ReleaseNotesMixin:OnHide()
     Craftwright.DB.settings.last_loaded_version = Craftwright.CONST.CURRENT_VERSION;
 end
 
+-- A tinted box with a line at its left, behind the group that is new. Its textures are on a
+-- frame of their own, since EllesmereUI clears the art of a window it has painted.
+function Craftwright_ReleaseNotesMixin:GetNewBox()
+    if not self.NewBox then
+        local box = CreateFrame("Frame", nil, self);
+        box:SetFrameLevel(self:GetFrameLevel()); -- Below the rows
+        box.Fill = box:CreateTexture(nil, "BACKGROUND");
+        box.Fill:SetAllPoints();
+        box.Fill:SetColorTexture(1, 0.82, 0, 0.08);
+        box.Line = box:CreateTexture(nil, "BORDER");
+        box.Line:SetPoint("TOPLEFT");
+        box.Line:SetPoint("BOTTOMLEFT");
+        box.Line:SetWidth(2);
+        box.Line:SetColorTexture(1, 0.82, 0, 1);
+        self.NewBox = box;
+    end
+    return self.NewBox;
+end
+
 function Craftwright_ReleaseNotesMixin:GetHeader(index)
     if not self.headers[index] then
         self.headers[index] = self:CreateFontString(nil, "ARTWORK", "GameFontNormal");
@@ -226,6 +245,8 @@ function Craftwright_ReleaseNotesMixin:ShowRelease(index)
     local top = STAGE_TOP + self.Stage:GetHeight() + 14;
     local width = (self:GetWidth() - 3 * MARGIN) / 2;
     local heights = { 0, 0 };
+    local newBox = self:GetNewBox();
+    newBox:Hide();
     for i, group in ipairs(groups) do
         local column = heights[1] <= heights[2] and 1 or 2;
         local x = MARGIN + (column - 1) * (width + MARGIN);
@@ -235,6 +256,12 @@ function Craftwright_ReleaseNotesMixin:ShowRelease(index)
         header:SetPoint("TOPLEFT", x + 8, -(top + y));
         header:SetText(L('news.' .. group.name));
         header:Show();
+        if group.name == 'new' then
+            newBox:ClearAllPoints();
+            newBox:SetPoint("TOPLEFT", x, -(top + y - 6));
+            newBox:SetSize(width, HEADER_HEIGHT + (group.last - group.first + 1) * ROW_HEIGHT + 10);
+            newBox:Show();
+        end
         y = y + HEADER_HEIGHT;
 
         for index = group.first, group.last do
