@@ -303,6 +303,12 @@ end)
 -- Looking it up
 -------------------------------------------------------------------------------
 
+-- The icon the game shows for a quality of what a recipe makes, with a space before it.
+function ConcentrationNeed.QualityIcon(recipeID, quality)
+    local info = C_TradeSkillUI.GetRecipeItemQualityInfo(recipeID, quality)
+    return info and ' ' .. Professions.GetChatIconMarkupForQuality(info, false) or ''
+end
+
 -- result: full, basic or cheap from the saved data.
 -- Returns the concentration to spend, and the quality this gives.
 function ConcentrationNeed.GetCost(need, result)
@@ -324,7 +330,7 @@ function ConcentrationNeed.ForOrder(response)
         return nil
     end
 
-    local result = {}
+    local result = { recipeID = response.recipeID }
     local concentration, data = Warband.GetConcentrationOf(
         response.crafterFullName, response.parentProfID, response.professionID)
     if concentration then

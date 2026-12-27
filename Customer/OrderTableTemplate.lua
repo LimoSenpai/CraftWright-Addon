@@ -28,7 +28,7 @@ CraftwrightTableConstants.ItemName = {
     RightCellPadding = CraftwrightTableConstants.NoPadding
 };
 CraftwrightTableConstants.CustomerName = {
-    Width = 320,
+    Width = 300,
     NarrowWidth = 190,
     Padding = CraftwrightTableConstants.StandardPadding,
     LeftCellPadding = CraftwrightTableConstants.NoPadding,
@@ -49,8 +49,8 @@ CraftwrightTableConstants.ProfessionName = {
     RightCellPadding = CraftwrightTableConstants.NoPadding
 };
 CraftwrightTableConstants.Concentration = {
-    Width = 140,
-    NarrowWidth = 120,
+    Width = 160,
+    NarrowWidth = 135,
     Padding = CraftwrightTableConstants.StandardPadding,
     LeftCellPadding = CraftwrightTableConstants.NoPadding,
     RightCellPadding = CraftwrightTableConstants.NoPadding
@@ -374,7 +374,8 @@ function Craftwright.DescribeConcentration(response)
     end
     local text = amount .. MUTED:WrapTextInColorCode(info.cost > 0 and " / ~" .. info.cost or " / 0");
     if not info.isTop then
-        text = text .. " " .. NOT_ENOUGH:WrapTextInColorCode(string.format(L("concentration.quality_short"), info.quality));
+        text = text .. " " .. NOT_ENOUGH:WrapTextInColorCode(string.format(L("concentration.quality_short"), info.quality))
+            .. Craftwright.ConcentrationNeed.QualityIcon(response.recipeID, info.quality);
     end
     return text;
 end

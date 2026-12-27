@@ -170,7 +170,8 @@ local function AddNeed(tooltip, name, info, result)
     local isTop = quality == info.need.top;
     local text = cost == 0 and L("concentration.none") or string.format(L("concentration.about"), cost);
     if not isTop then
-        text = string.format(L("concentration.only_quality"), quality, text);
+        text = string.format(L("concentration.only_quality"), quality, text)
+            .. Craftwright.ConcentrationNeed.QualityIcon(info.recipeID, quality);
     elseif info.amount and info.amount < cost then
         text = string.format(L("concentration.enough_in"), text,
             Craftwright.Utils.FormatDuration((cost - info.amount) * info.per));
