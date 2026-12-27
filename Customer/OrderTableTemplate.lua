@@ -28,7 +28,7 @@ CraftwrightTableConstants.ItemName = {
     RightCellPadding = CraftwrightTableConstants.NoPadding
 };
 CraftwrightTableConstants.CustomerName = {
-    Width = 360,
+    Width = 320,
     NarrowWidth = 190,
     Padding = CraftwrightTableConstants.StandardPadding,
     LeftCellPadding = CraftwrightTableConstants.NoPadding,
@@ -43,7 +43,14 @@ CraftwrightTableConstants.CrafterName = {
 };
 CraftwrightTableConstants.ProfessionName = {
     Width = 170,
-    NarrowWidth = 140,
+    NarrowWidth = 1, -- Hidden, to make room for the names. The item and the crafter tell it too.
+    Padding = CraftwrightTableConstants.StandardPadding,
+    LeftCellPadding = CraftwrightTableConstants.NoPadding,
+    RightCellPadding = CraftwrightTableConstants.NoPadding
+};
+CraftwrightTableConstants.Concentration = {
+    Width = 140,
+    NarrowWidth = 120,
     Padding = CraftwrightTableConstants.StandardPadding,
     LeftCellPadding = CraftwrightTableConstants.NoPadding,
     RightCellPadding = CraftwrightTableConstants.NoPadding
@@ -284,7 +291,7 @@ CraftwrightCrafterTableCellProfessionNameMixin = CreateFromMixins(TableBuilderCe
 
 function CraftwrightCrafterTableCellProfessionNameMixin:Populate(rowData, dataIndex)
     local response = Craftwright.OrderToResponse(rowData.order);
-    CraftwrightTableCellTextMixin.SetText(self,
+    CraftwrightTableCellTextMixin.SetText(self, CraftwrightCraftingOrderPage.graphShown and "" or
         Craftwright.Utils.ColorizeProfessionName(response.parentProfID, response.professionName))
 
     -- We can dig into the crafting order APIs, but they require you to be
@@ -340,6 +347,61 @@ function CraftwrightCrafterTableCellProfessionNameMixin:Populate(rowData, dataIn
         SendOrderRequest(request);
     end
 end
+
+CraftwrightCrafterTableCellConcentrationMixin = CreateFromMixins(TableBuilderCellMixin);
+
+local ENOUGH = CreateColor(0.25, 0.88, 0.38);
+local NOT_ENOUGH = CreateColor(1, 0.76, 0.28);
+local MUTED = CreateColor(0.6, 0.6, 0.6);
+
+-- What the crafter has, and what the craft is expected to need: "655 / ~312"
+function Craftwright.DescribeConcentration(response)
+    local info = Craftwright.ConcentrationNeed.ForOrder(response);
+    if not info then
+        return "";
+    end
+    local amount = info.amount and tostring(info.amount) or "?";
+    if not response.recipeID then
+        return amount; -- They only asked for the profession.
+    elseif not info.need then
+        return amount .. MUTED:WrapTextInColorCode(" / ?");
+    end
+
+    if info.amount then
+        local color = info.isTop and info.amount >= info.cost and ENOUGH or NOT_ENOUGH;
+        amount = color:WrapTextInColorCode(amount);
+    end
+    local text = amount .. MUTED:WrapTextInColorCode(info.cost > 0 and " / ~" .. info.cost or " / 0");
+    if not info.isTop then
+        text = text .. " " .. NOT_ENOUGH:WrapTextInColorCode(string.format(L("concentration.quality_short"), info.quality));
+    end
+    return text;
+end
+
+local concentrationCells = {}; -- [cell] = true
+
+function CraftwrightCrafterTableCellConcentrationMixin:Populate(rowData, dataIndex)
+    concentrationCells[self] = true;
+    self.order = rowData.order;
+    self:Update();
+end
+
+function CraftwrightCrafterTableCellConcentrationMixin:Update()
+    local customerInfo = Craftwright.OrderToCustomerInfo(self.order);
+    local response = customerInfo and customerInfo.responses[self.order.responseID];
+    CraftwrightTableCellTextMixin.SetText(self, response and Craftwright.DescribeConcentration(response) or "");
+end
+
+-- It refills all the time, and goes down when you craft.
+function Craftwright.UpdateConcentrationCells()
+    for cell in pairs(concentrationCells) do
+        if cell:IsVisible() then
+            cell:Update();
+        end
+    end
+end
+Craftwright.Events:Register("WARBAND_UPDATED", Craftwright.UpdateConcentrationCells);
+C_Timer.NewTicker(30, Craftwright.UpdateConcentrationCells);
 
 CraftwrightCrafterTableCellInteractionMixin = CreateFromMixins(TableBuilderCellMixin);
 

@@ -49,6 +49,7 @@ local DAY = 86400
 --         cooldowns = { [recipe] = { name, max = charges, per = seconds per charge,
 --                                    start = when the first charge began to refill } },
 --         patron = the Patron orders, see PatronOrders.lua,
+--         needs = the concentration each recipe needs, see ConcentrationNeed.lua,
 --     } },
 -- }
 -------------------------------------------------------------------------------
@@ -369,6 +370,20 @@ local function BetterConcentration(ours, theirs)
         return ourFull <= theirFull and ours or theirs -- Both say full. Since when?
     end
     return ours.time >= theirs.time and ours or theirs
+end
+
+-- What a character has in one version of a profession, such as Midnight Alchemy. Returns
+-- nil if we have never seen it. The second result is the saved data of the profession, if
+-- that is the version of the current expansion.
+function Warband.GetConcentrationOf(key, profession, skillLine)
+    local config = Craftwright.DB.characters[key]
+    local concentration = FromConfig(config and config.professions[skillLine])
+    if CURRENT[profession] ~= skillLine then
+        return concentration
+    end
+    local character = Craftwright.DB.warband[key]
+    local data = character and character.professions and character.professions[profession]
+    return BetterConcentration(data and data.concentration, concentration), data
 end
 
 local function SpentKnowledge(crafter)

@@ -142,7 +142,12 @@ function CraftwrightCrafterOrderListElementMixin:OnLineEnter()
         local qualityIDs = C_TradeSkillUI.GetQualitiesForRecipe(response.recipeID);
         local qualityIdx = qualityIDs and #qualityIDs or 0;
         CraftwrightCraftingOrderPage:SetItemTooltipOwner(self);
+        self.concentrationAdded = false;
         securecall(GameTooltip.SetRecipeResultItem, GameTooltip, response.recipeID, reagents, nil, nil, qualityIDs and qualityIDs[qualityIdx]);
+        if not self.concentrationAdded then -- See AddTooltipPostCall below
+            self:AddConcentration(GameTooltip);
+            GameTooltip:Show();
+        end
     end
 
     -- In addition, pop up a tooltip that looks like the chat window. We copy
@@ -153,6 +158,73 @@ function CraftwrightCrafterOrderListElementMixin:OnLineEnter()
     -- dedicated chat frame.
     chatTooltip:Show("CraftwrightChatHistoryTooltip", self, self.order,
         string.format(L("Chat History"), Craftwright.NameAndRealmToName(self.order.customerName)));
+end
+
+local ENOUGH = CreateColor(0.25, 0.88, 0.38);
+local NOT_ENOUGH = CreateColor(1, 0.76, 0.28);
+
+-- One line about what a craft needs. result: full, basic or cheap, see ConcentrationNeed.lua.
+local function AddNeed(tooltip, name, info, result)
+    if not result then return; end
+    local cost, quality = Craftwright.ConcentrationNeed.GetCost(info.need, result);
+    local isTop = quality == info.need.top;
+    local text = cost == 0 and L("concentration.none") or string.format(L("concentration.about"), cost);
+    if not isTop then
+        text = string.format(L("concentration.only_quality"), quality, text);
+    elseif info.amount and info.amount < cost then
+        text = string.format(L("concentration.enough_in"), text,
+            Craftwright.Utils.FormatDuration((cost - info.amount) * info.per));
+    end
+    local color = isTop and (not info.amount or info.amount >= cost) and ENOUGH or NOT_ENOUGH;
+    tooltip:AddDoubleLine(name, text, 1, 1, 1, color:GetRGB());
+end
+
+local function GetReagentName(reagent)
+    if reagent.currencyID then
+        local info = C_CurrencyInfo.GetCurrencyInfo(reagent.currencyID);
+        return info and info.name;
+    end
+    return C_Item.GetItemNameByID(reagent.itemID);
+end
+
+-- What the crafter has and what the craft is expected to need, below the item's tooltip.
+function CraftwrightCrafterOrderListElementMixin:AddConcentration(tooltip)
+    self.concentrationAdded = true;
+    local customerInfo = Craftwright.OrderToCustomerInfo(self.order);
+    local response = customerInfo and customerInfo.responses[self.order.responseID];
+    local info = response and Craftwright.ConcentrationNeed.ForOrder(response);
+    if not info then return; end
+
+    tooltip:AddLine(" ");
+    tooltip:AddDoubleLine(L("Concentration"),
+        info.amount and string.format(L("overview.of"), info.amount, info.max) or L("concentration.unknown"),
+        nil, nil, nil, 1, 1, 1);
+
+    local need = info.need;
+    if not need then
+        tooltip:AddLine(L("concentration.not_read"), 0.6, 0.6, 0.6, true);
+        return;
+    elseif not need.top then
+        tooltip:AddLine(L("concentration.no_quality"), 0.6, 0.6, 0.6, true);
+        return;
+    end
+
+    tooltip:AddLine(string.format(L("concentration.needed"), need.top));
+    if need.basic then
+        local level = need.level and GetReagentName(need.level);
+        local extras = level and string.format(L("concentration.with_level"), level) or L("concentration.with_extras");
+        AddNeed(tooltip, string.format(L("concentration.best_with"), extras), info, need.full);
+        AddNeed(tooltip, L("concentration.best_only"), info, need.basic);
+        AddNeed(tooltip, string.format(L("concentration.cheap_with"), extras), info, need.cheap);
+    else
+        AddNeed(tooltip, L("concentration.best"), info, need.full);
+        AddNeed(tooltip, L("concentration.cheap"), info, need.cheap);
+    end
+    local note = string.format(L("concentration.read_on"), date("%d %b", need.time));
+    if need.basic then
+        note = note .. " " .. L("concentration.extras");
+    end
+    tooltip:AddLine(note, 0.6, 0.6, 0.6, true);
 end
 
 function CraftwrightCrafterOrderListElementMixin:OnLineLeave()
@@ -460,7 +532,12 @@ function CraftwrightCraftingOrderPageMixin:SetGraphShown(shown)
 
         local TC, ATC = CraftwrightTableConstants, CraftwrightAnalyticsTableConstants;
         ResizeTable(browse.OrderList, self.tableBuilder,
-            { TC.CustomerName, TC.CrafterName, TC.ProfessionName, TC.Interaction, TC.Time }, shown);
+            { TC.CustomerName, TC.CrafterName, TC.ProfessionName, TC.Concentration, TC.Interaction, TC.Time }, shown);
+        for header in self.tableBuilder:EnumerateHeaders() do
+            if header.sortOrder == Craftwright.ChatOrderSortOrder.ProfessionName then
+                header:SetShown(not shown); -- See NarrowWidth
+            end
+        end
         ResizeTable(browse.AnalyticsTable, browse.AnalyticsTable.tableBuilder,
             { ATC.ProfessionName, ATC.TotalSeen, ATC.TotalSeenFiltered, ATC.AveragePerDay, ATC.PeakPerHour,
                 ATC.MedianPerCustomer, ATC.MedianPerCustomerFiltered }, shown);
@@ -613,6 +690,10 @@ function CraftwrightCraftingOrderPageMixin:SetupOrderListTable()
         PTC.ProfessionName.LeftCellPadding, PTC.ProfessionName.RightCellPadding,
         Craftwright.ChatOrderSortOrder.ProfessionName,
         "CraftwrightCrafterTableCellProfessionNameTemplate");
+
+    self.tableBuilder:AddUnsortableFixedWidthColumn(self, PTC.NoPadding, PTC.Concentration.Width,
+        PTC.Concentration.LeftCellPadding, PTC.Concentration.RightCellPadding, L("Concentration"),
+        "CraftwrightCrafterTableCellConcentrationTemplate");
 
     self.tableBuilder:AddUnsortableFixedWidthColumn(self, PTC.NoPadding, PTC.Interaction.Width,
         PTC.Interaction.LeftCellPadding, PTC.Interaction.RightCellPadding, L("Replies"),
@@ -962,12 +1043,21 @@ local function GetHoveredAnalyticsRow()
     return owner and owner.AddRequestSummary and owner;
 end
 
+local function GetHoveredOrder()
+    local owner = GameTooltip:GetOwner();
+    return owner and owner.AddConcentration and owner;
+end
+
 -- The game rebuilds an item's tooltip whenever more of its data arrives, which
 -- drops lines added from the outside. This runs on every rebuild.
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
     local row = tooltip == GameTooltip and GetHoveredAnalyticsRow();
     if row then
         row:AddRequestSummary(tooltip);
+    end
+    local order = tooltip == GameTooltip and GetHoveredOrder();
+    if order then
+        order:AddConcentration(tooltip);
     end
 end)
 
