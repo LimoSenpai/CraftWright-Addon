@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With LimoUI installed, CraftWright's settings are a page in the LimoUI window, and every button that opened them opens that page. Without LimoUI nothing changes.
 - Switches have a dark knob on very light class colors, such as Priest, so it stays visible.
 - 'Professions' asks you to check the Patron orders when they have not been updated for a day: 'Check Patron Orders' if none are left, or an exclamation mark beside the number if some are. The mark that says you can point at the number is now a magnifying glass.
 - The release notes window highlights what is new in yellow.
