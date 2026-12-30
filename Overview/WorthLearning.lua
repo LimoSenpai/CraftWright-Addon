@@ -12,7 +12,6 @@ Craftwright.WorthLearning = {}
 local WorthLearning = Craftwright.WorthLearning
 
 local VIEW = 'worth_learning'
-local ROWS = 20 -- Nothing scrolls, the rest is not worth it anyway.
 local ROW_HEIGHT = 24
 
 local outputs = {} -- [recipe] = the items it makes. Looked up once, they never change.
@@ -204,15 +203,33 @@ local function CreateHeader(view, column, Refresh)
         Craftwright.DB.analytics.worth_sort = { key = key, ascending = ascending }
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         Refresh(view)
+        view.ScrollBox:ScrollToBegin()
     end)
     return header
 end
 
-local function CreateRow(view, index)
-    local row = CreateFrame('Frame', nil, view)
-    row:SetHeight(ROW_HEIGHT)
-    row:SetPoint('TOPLEFT', 12, -36 - (index - 1) * ROW_HEIGHT)
-    row:SetPoint('TOPRIGHT', -12, -36 - (index - 1) * ROW_HEIGHT)
+-- What the tooltip of a row leaves free: the window from its left edge to the end of the text, in
+-- pixels. The rest of a row is empty, so the tooltip can go there.
+local function TextArea(view)
+    local window = CraftwrightCraftingOrderPage
+    local scale = view:GetEffectiveScale()
+    local textWidth = view.headers[#view.headers]:GetWidth()
+    view.ScrollBox:ForEachFrame(function(row)
+        textWidth = math.max(textWidth, row.Last:GetStringWidth())
+    end)
+    local left = window:GetLeft() * window:GetEffectiveScale()
+    local top = window:GetTop() * window:GetEffectiveScale()
+    local right = (view.ScrollBox:GetLeft() + COLUMNS[#COLUMNS][1] + textWidth) * scale
+    return { left = left, top = top, width = right - left, height = top - view:GetBottom() * scale }
+end
+
+local function ShowTooltip(view, row)
+    Craftwright.ItemTooltip.Show(row, row.itemID, function()
+        return TextArea(view)
+    end)
+end
+
+local function CreateRow(view, row)
     row:EnableMouse(true)
 
     row.Icon = row:CreateTexture(nil, 'ARTWORK')
@@ -233,14 +250,34 @@ local function CreateRow(view, index)
     row.Last = Text(850, 160)
 
     row:SetScript('OnEnter', function()
-        GameTooltip:SetOwner(row, 'ANCHOR_RIGHT')
-        GameTooltip:SetItemByID(row.itemID)
-        GameTooltip:Show()
+        ShowTooltip(view, row)
     end)
     row:SetScript('OnLeave', function()
-        GameTooltip:Hide()
+        Craftwright.ItemTooltip.Hide(row)
     end)
-    return row
+end
+
+-- Rows are reused while you scroll.
+local function InitRow(view, row, data)
+    if not row.Item then
+        CreateRow(view, row)
+    end
+    row.itemID = data.itemID
+    row.Icon:SetTexture(nil)
+    row.Item:SetText('')
+    row.Profession:SetText(data.ppID and Craftwright.Utils.ColorizedProfessionNameByID(data.ppID) or '?')
+    row.Asked:SetText(data.count .. 'x')
+    row.Last:SetText(Ago(data.last))
+    local item = Item:CreateFromItemID(data.itemID)
+    item:ContinueOnItemLoad(function()
+        if row.itemID == data.itemID then
+            row.Icon:SetTexture(item:GetItemIcon())
+            row.Item:SetText(item:GetItemQualityColor().color:WrapTextInColorCode(item:GetItemName()))
+        end
+    end)
+    if GameTooltip:GetOwner() == row and GameTooltip:IsShown() then
+        ShowTooltip(view, row)
+    end
 end
 
 local function Refresh(view)
@@ -263,27 +300,8 @@ local function Refresh(view)
         WorthLearning.Sort(items, key, ascending)
     end
 
-    local shown = message and 0 or math.min(#items, ROWS)
-    for i = 1, shown do
-        local data = items[i]
-        local row = view.rows[i] or CreateRow(view, i)
-        view.rows[i] = row
-        row.itemID = data.itemID
-        row.Profession:SetText(data.ppID and Craftwright.Utils.ColorizedProfessionNameByID(data.ppID) or '?')
-        row.Asked:SetText(data.count .. 'x')
-        row.Last:SetText(Ago(data.last))
-        local item = Item:CreateFromItemID(data.itemID)
-        item:ContinueOnItemLoad(function()
-            if row.itemID == data.itemID then
-                row.Icon:SetTexture(item:GetItemIcon())
-                row.Item:SetText(item:GetItemQualityColor().color:WrapTextInColorCode(item:GetItemName()))
-            end
-        end)
-        row:Show()
-    end
-    for i = shown + 1, #view.rows do
-        view.rows[i]:Hide()
-    end
+    view.ScrollBox:SetDataProvider(CreateDataProvider(message and {} or items),
+        ScrollBoxConstants.RetainScrollPosition)
 end
 
 Craftwright.Views:Add(VIEW, L('Worth learning'), function()
@@ -291,7 +309,6 @@ Craftwright.Views:Add(VIEW, L('Worth learning'), function()
     local view = CreateFrame('Frame', nil, browse)
     view:SetPoint('TOPLEFT', browse.CraftersPage, 'TOPLEFT')
     view:SetPoint('BOTTOMRIGHT', browse.CraftersPage, 'BOTTOMRIGHT')
-    view.rows = {}
 
     local background = view:CreateTexture(nil, 'BACKGROUND')
     background:SetPoint('TOPLEFT', 3, -3)
@@ -314,6 +331,22 @@ Craftwright.Views:Add(VIEW, L('Worth learning'), function()
 
     view.Message = view:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     view.Message:SetPoint('TOP', 0, -40)
+
+    view.ScrollBox = CreateFrame('Frame', nil, view, 'WowScrollBoxList')
+    view.ScrollBox:SetPoint('TOPLEFT', 12, -36)
+    view.ScrollBox:SetPoint('BOTTOMRIGHT', -24, 8)
+    view.ScrollBar = CreateFrame('EventFrame', nil, view, 'MinimalScrollBar')
+    view.ScrollBar:SetPoint('TOPLEFT', view.ScrollBox, 'TOPRIGHT', 6, 0)
+    view.ScrollBar:SetPoint('BOTTOMLEFT', view.ScrollBox, 'BOTTOMRIGHT', 6, 0)
+
+    local list = CreateScrollBoxListLinearView()
+    list:SetElementExtent(ROW_HEIGHT)
+    list:SetElementInitializer('Frame', function(row, data)
+        InitRow(view, row, data)
+    end)
+    ScrollUtil.InitScrollBoxListWithScrollBar(view.ScrollBox, view.ScrollBar, list)
+    ScrollUtil.AddManagedScrollBarVisibilityBehavior(view.ScrollBox, view.ScrollBar)
+    Craftwright.Events:Emit('SKIN_FRAME', 'WorthLearning', view)
 
     view:SetScript('OnShow', Refresh)
     Craftwright.Events:Register('WORTH_LEARNING_CHANGED', function()

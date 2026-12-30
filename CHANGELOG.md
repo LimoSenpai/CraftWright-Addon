@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Worth learning: the list scrolls, so you can reach every item.
+- Worth learning: the item tooltip and the 'Equipped' comparison no longer cover the list.
 - Switches have a dark knob on very light class colors, such as Priest, so it stays visible.
 - 'Professions' asks you to check the Patron orders when they have not been updated for a day: 'Check Patron Orders' if none are left, or an exclamation mark beside the number if some are. The mark that says you can point at the number is now a magnifying glass.
 - The release notes window highlights what is new in yellow.

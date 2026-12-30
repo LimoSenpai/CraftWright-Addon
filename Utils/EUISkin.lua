@@ -716,6 +716,10 @@ function onDemand.HistoryTable(list)
     TableHeaders(list)
 end
 
+function onDemand.WorthLearning(view)
+    S.ScrollBar(view.ScrollBar)
+end
+
 function onDemand.Overview(overview)
     overview.Background:SetAlpha(0)
     S.FadeNineSlice(overview.NineSlice)
