@@ -712,7 +712,13 @@ local function AddLimoUIPage()
             table.insert(groups, { title = group.name, options = options })
         end
     end
-    -- Our own window has this at its bottom.
+    -- Our own windows have these two: at the bottom of the options, and on Chat Orders.
+    table.insert(groups[#groups].options, {
+        type = 'button',
+        name = L('news.title.all'),
+        text = L('Release Notes'),
+        onClick = Craftwright_ReleaseNotesButtonMixin.OnClick,
+    })
     table.insert(groups[#groups].options, {
         type = 'button',
         name = L('options.title'),

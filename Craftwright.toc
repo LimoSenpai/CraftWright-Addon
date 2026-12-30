@@ -52,6 +52,7 @@ Config/RecipeSchematicMenu.xml
 
 Customer/AlertIcon.xml
 Customer/MinimapButton.lua
+Customer/Broker.lua
 
 Customer/ChatScanner.lua
 
