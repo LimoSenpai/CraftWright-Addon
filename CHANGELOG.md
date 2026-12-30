@@ -1,16 +1,24 @@
 # CraftWright
 
-## Unreleased
+## 1.2.0
 
-- CraftWright is now a data broker, so it can be added to EllesmereUI DataBars (in its Plugin list) and other broker displays. A click opens or closes Chat Orders, a right click the options.
-- With LimoUI, CraftWright's page has a 'Release Notes' button.
-- With LimoUI installed, CraftWright's settings are a page in the LimoUI window, and every button that opened them opens that page. Without LimoUI nothing changes.
-- Worth learning: the list scrolls, so you can reach every item.
-- Worth learning: the item tooltip and the 'Equipped' comparison no longer cover the list.
-- Switches have a dark knob on very light class colors, such as Priest, so it stays visible.
-- 'Professions' asks you to check the Patron orders when they have not been updated for a day: 'Check Patron Orders' if none are left, or an exclamation mark beside the number if some are. The mark that says you can point at the number is now a magnifying glass.
-- The release notes window highlights what is new in yellow.
-- The release notes window can be shared with other LimoUI addons: if several were updated, one window opens with a list of them at its left.
+**New**
+
+- With LimoUI installed, CraftWright's settings are a page in the LimoUI window, with a 'Release Notes' button. Without LimoUI nothing changes.
+- 'Professions' reminds you to check Patron orders that have not been updated for a day.
+- CraftWright works with EllesmereUI DataBars and other broker displays. Left click opens Chat Orders, right click opens the options.
+
+**Improved**
+
+- The release notes window highlights what is new in yellow, and can be shared with other LimoUI addons.
+
+**Fixed**
+
+- Worth learning: the list now scrolls, so you can reach every item.
+- Worth learning: item tooltips no longer cover the list.
+- Switches stay visible on very light class colors, such as Priest.
+
+LimoUI is a separate addon. It's on Wago first, and the CurseForge version will follow later when the review process is done.
 
 ## 1.1.0
 
