@@ -1,5 +1,5 @@
--- The options, in a window of our own. What a customer gets to read, and which recipes are
--- offered, is in the Config window.
+-- The options. With LimoUI they are a page in its window, without it a window of our own.
+-- What a customer gets to read, and which recipes are offered, is in the Config window.
 local Craftwright = select(2, ...)
 
 local C = Craftwright.CONST
@@ -290,6 +290,63 @@ local function SetValue(option, value)
     end
 end
 
+-- The addons that can be picked for an option of type 'addons', and which of them are.
+local function AddonList(key)
+    local list = {}
+    local function GetSelected()
+        local selected = Craftwright.DB.settings[key]
+        return type(selected) == 'table' and selected or {}
+    end
+    function list.IsSelected(name)
+        return tContains(GetSelected(), name)
+    end
+    function list.Toggle(name)
+        local selected = GetSelected()
+        Craftwright.DB.settings[key] = selected
+        if tContains(selected, name) then
+            tDeleteItem(selected, name)
+        else
+            table.insert(selected, name)
+        end
+    end
+    function list.GetChoices()
+        local choices, found = {}, {}
+        for i = 1, C_AddOns.GetNumAddOns() do
+            local name = C_AddOns.GetAddOnInfo(i)
+            if name ~= 'Craftwright' then
+                table.insert(choices, { name, name })
+                found[name] = true
+            end
+        end
+        -- List addons that were deleted, so they can be taken out.
+        for _, name in ipairs(GetSelected()) do
+            if not found[name] then
+                table.insert(choices, { name, L('DELETED ') .. name })
+            end
+        end
+        return choices
+    end
+    function list.Text()
+        return string.format(L(LID.MULTI_SELECT_BUTTON_TEXT), #GetSelected())
+    end
+    return list
+end
+
+-- What the button for the alert sound of the crafters does, and what its line says.
+local function ToggleCrafterSounds()
+    local on, total = Craftwright.CountCraftersWithSound()
+    Craftwright.SetSoundForAllCrafters(on < total)
+end
+
+local function GetCrafterSounds()
+    local on, total = Craftwright.CountCraftersWithSound()
+    local isOnForAll = total > 0 and on == total
+    local text = L(isOnForAll and 'options.crafter_sound.turn_off' or 'options.crafter_sound.turn_on')
+    local isOffForAll = total > 0 and on == 0
+    local name = isOffForAll and L('options.crafter_sound.off') or string.format(L('options.crafter_sound.on'), on, total)
+    return name, text, isOffForAll, total
+end
+
 -------------------------------------------------------------------------------
 -- A line of the window: the name of an option, and what changes it
 -------------------------------------------------------------------------------
@@ -370,42 +427,13 @@ end
 
 -- Which addons stay on when the others are turned off
 function create.addons(row)
-    local settings, key = Craftwright.DB.settings, row.option.key
-    local function GetSelected()
-        return type(settings[key]) == 'table' and settings[key] or {}
-    end
-    local function IsSelected(name)
-        return tContains(GetSelected(), name)
-    end
-    local function Toggle(name)
-        local selected = GetSelected()
-        settings[key] = selected
-        if tContains(selected, name) then
-            tDeleteItem(selected, name)
-        else
-            table.insert(selected, name)
-        end
-    end
-
+    local list = AddonList(row.option.key)
     local dropdown = CreateDropdown(row, function(menu)
-        local found = {}
-        for i = 1, C_AddOns.GetNumAddOns() do
-            local name = C_AddOns.GetAddOnInfo(i)
-            if name ~= 'Craftwright' then
-                menu:CreateCheckbox(name, IsSelected, Toggle, name)
-                found[name] = true
-            end
-        end
-        -- List addons that were deleted, so they can be taken out.
-        for _, name in ipairs(GetSelected()) do
-            if not found[name] then
-                menu:CreateCheckbox(L('DELETED ') .. name, IsSelected, Toggle, name)
-            end
+        for _, choice in ipairs(list.GetChoices()) do
+            menu:CreateCheckbox(choice[2], list.IsSelected, list.Toggle, choice[1])
         end
     end)
-    dropdown:SetSelectionText(function()
-        return string.format(L(LID.MULTI_SELECT_BUTTON_TEXT), #GetSelected())
-    end)
+    dropdown:SetSelectionText(list.Text)
     return dropdown
 end
 
@@ -416,24 +444,17 @@ function create.crafter_sound(row)
     button:SetSize(CONTROL_WIDTH - 10, 22)
     button:SetMotionScriptsWhileDisabled(true)
     button:SetScript('OnClick', function()
-        local on, total = Craftwright.CountCraftersWithSound()
-        Craftwright.SetSoundForAllCrafters(on < total)
+        ToggleCrafterSounds()
         row.Refresh()
     end)
     row.Button = button
     row.Refresh = function()
-        local on, total = Craftwright.CountCraftersWithSound()
+        local name, text, isOffForAll, total = GetCrafterSounds()
         button:SetEnabled(total > 0)
-        local isOnForAll = total > 0 and on == total
-        button:SetText(L(isOnForAll and 'options.crafter_sound.turn_off' or 'options.crafter_sound.turn_on'))
-        if total > 0 and on == 0 then
-            row.option.name = L('options.crafter_sound.off')
-            row.Label:SetTextColor(ORANGE_FONT_COLOR:GetRGB())
-        else
-            row.option.name = string.format(L('options.crafter_sound.on'), on, total)
-            row.Label:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-        end
-        row.Label:SetText(row.option.name)
+        button:SetText(text)
+        row.option.name = name
+        row.Label:SetTextColor((isOffForAll and ORANGE_FONT_COLOR or HIGHLIGHT_FONT_COLOR):GetRGB())
+        row.Label:SetText(name)
     end
     return button
 end
@@ -564,19 +585,27 @@ function CraftwrightOptionsMixin:Refresh()
     end
 end
 
-function CraftwrightOptionsMixin:RestoreDefaults()
-    for _, row in ipairs(self.rows) do
-        -- The list of addons is the player's own work, so it stays.
-        if row.option.key and row.option.type ~= 'addons' then
-            SetValue(row.option, C.DEFAULT_SETTINGS[row.option.key])
+local function RestoreDefaults()
+    for _, groups in ipairs(GetColumns()) do
+        for _, group in ipairs(groups) do
+            for _, option in ipairs(group) do
+                -- The list of addons is the player's own work, so it stays.
+                if option.key and option.type ~= 'addons' then
+                    SetValue(option, C.DEFAULT_SETTINGS[option.key])
+                end
+            end
         end
     end
-    self:Refresh()
+    Craftwright.Settings:Refresh()
 end
 
 Craftwright.Settings = {}
 
 function Craftwright.Settings:Open()
+    if LimoUI_TogglePage then
+        LimoUI_TogglePage('Craftwright') -- Also closes it again
+        return
+    end
     if not window then
         window = CreateFrame('Frame', 'Craftwright_Options', UIParent, 'CraftwrightOptionsTemplate')
         Craftwright.Frames.makeMovable(window)
@@ -599,6 +628,107 @@ function Craftwright.Settings:Refresh()
     if window and window:IsShown() then
         window:Refresh()
     end
+    if LimoUI_Refresh then
+        LimoUI_Refresh() -- Does nothing if its window is closed
+    end
+end
+
+-------------------------------------------------------------------------------
+-- The same options as a page in LimoUI, which draws it itself
+-------------------------------------------------------------------------------
+
+local function ToPageOption(option)
+    local page = { type = option.type, name = option.name, tooltip = option.tooltip }
+    if option.type == 'addons' then
+        local list = AddonList(option.key)
+        page.type = 'multi'
+        page.choices, page.get, page.text = list.GetChoices, list.IsSelected, list.Text
+        page.set = list.Toggle -- Only called with the other state
+    elseif option.type == 'crafter_sound' then
+        page.type = 'button'
+        page.name = function()
+            local name, _, isOffForAll = GetCrafterSounds()
+            return isOffForAll and ORANGE_FONT_COLOR:WrapTextInColorCode(name) or name
+        end
+        page.text = function()
+            local _, text = GetCrafterSounds()
+            return text
+        end
+        page.onClick = ToggleCrafterSounds
+    elseif option.type == 'button' then
+        page.text, page.onClick = option.text, option.OnClick
+    else
+        page.get = function()
+            local value = GetValue(option)
+            if option.type == 'switch' then
+                return value and true or false
+            end
+            return value
+        end
+        page.set = function(value)
+            SetValue(option, value)
+            if option.Preview then
+                option.Preview(value)
+            end
+        end
+        page.min, page.max, page.step, page.format = option.min, option.max, option.step, option.Format
+        if option.type == 'choice' then
+            page.choices = function()
+                local choices = option.GetChoices()
+                if not option.missing then
+                    return choices
+                end
+                -- A saved sound that is gone still has to be shown as something.
+                local value = GetValue(option)
+                for _, choice in ipairs(choices) do
+                    if choice[1] == value then
+                        return choices
+                    end
+                end
+                local all = { { value, option.missing } }
+                tAppendAll(all, choices)
+                return all
+            end
+        end
+    end
+    -- LimoUI offers the reload itself, so it is not asked for here.
+    if option.key == 'ellesmereui_look' then
+        page.reload = true
+        page.set = function(value)
+            Craftwright.DB.settings[option.key] = value
+        end
+    end
+    return page
+end
+
+local function AddLimoUIPage()
+    local groups = {}
+    for _, column in ipairs(GetColumns()) do
+        for _, group in ipairs(column) do
+            local options = {}
+            for _, option in ipairs(group) do
+                table.insert(options, ToPageOption(option))
+            end
+            table.insert(groups, { title = group.name, options = options })
+        end
+    end
+    -- Our own window has this at its bottom.
+    table.insert(groups[#groups].options, {
+        type = 'button',
+        name = L('options.title'),
+        text = L('options.defaults'),
+        onClick = function()
+            StaticPopup_Show('CRAFTWRIGHT_DEFAULT_OPTIONS')
+        end,
+    })
+
+    LimoUIPages = LimoUIPages or {}
+    LimoUIPages.Craftwright = {
+        open = function()
+            Craftwright.ToggleOrdersPage()
+        end,
+        groups = groups,
+    }
 end
 
 -------------------------------------------------------------------------------
@@ -610,9 +740,7 @@ Craftwright.Utils.onLoad(function()
         text = L('options.defaults.confirm'),
         button1 = YES,
         button2 = NO,
-        OnAccept = function()
-            window:RestoreDefaults()
-        end,
+        OnAccept = RestoreDefaults,
         timeout = 0,
         whileDead = true,
         hideOnEscape = true,
@@ -644,4 +772,6 @@ Craftwright.Utils.onLoad(function()
     end)
 
     Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(page, L('Craftwright')))
+
+    AddLimoUIPage()
 end)

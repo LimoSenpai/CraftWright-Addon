@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With LimoUI installed, CraftWright's settings are a page in the LimoUI window, and every button that opened them opens that page. Without LimoUI nothing changes.
 - Worth learning: the list scrolls, so you can reach every item.
 - Worth learning: the item tooltip and the 'Equipped' comparison no longer cover the list.
 - Switches have a dark knob on very light class colors, such as Priest, so it stays visible.
