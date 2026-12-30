@@ -34,6 +34,7 @@ CraftWright is based on [CraftScan](https://github.com/stevin05/CraftScan) by St
 - Every linked item in a message is checked, not only the first
 - Purple alerts for spark gear
 - A small window that asks whether to scan chat for a recipe you have just learned
+- A data broker entry for EllesmereUI DataBars and other broker displays.
 - A minimap button, and your choice of what each click on the CraftWright button does
 
 **Changed**

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- CraftWright is now a data broker, so it can be added to EllesmereUI DataBars (in its Plugin list) and other broker displays. A click opens or closes Chat Orders, a right click the options.
+- With LimoUI, CraftWright's page has a 'Release Notes' button.
 - With LimoUI installed, CraftWright's settings are a page in the LimoUI window, and every button that opened them opens that page. Without LimoUI nothing changes.
 - Worth learning: the list scrolls, so you can reach every item.
 - Worth learning: the item tooltip and the 'Equipped' comparison no longer cover the list.

@@ -62,7 +62,8 @@ local function OnDragStart(self)
     self:SetScript('OnUpdate', FollowCursor)
 end
 
-local function OnClick(self, mouseButton)
+-- Shared with the data broker entry.
+function Craftwright.LauncherClick(_, mouseButton)
     GameTooltip:Hide()
     if mouseButton ~= 'RightButton' then
         Craftwright.ToggleOrdersPage()
@@ -71,14 +72,18 @@ local function OnClick(self, mouseButton)
     end
 end
 
+function Craftwright.AddLauncherTooltip(tooltip)
+    tooltip:AddLine(L('minimap.click'))
+    tooltip:AddLine(L('minimap.right_click'))
+end
+
 local function OnEnter(self)
     if self:GetScript('OnUpdate') then
         return -- Being dragged
     end
     GameTooltip:SetOwner(self, 'ANCHOR_LEFT')
     GameTooltip:SetText(L('Craftwright'), 1, 1, 1)
-    GameTooltip:AddLine(L('minimap.click'))
-    GameTooltip:AddLine(L('minimap.right_click'))
+    Craftwright.AddLauncherTooltip(GameTooltip)
     if not IsPlacedByEllesmereUI() then
         GameTooltip:AddLine(L('minimap.drag'))
     end
@@ -116,7 +121,7 @@ local function CreateButton()
     border:SetSize(50, 50)
     border:SetPoint('TOPLEFT')
 
-    button:SetScript('OnClick', OnClick)
+    button:SetScript('OnClick', Craftwright.LauncherClick)
     button:SetScript('OnEnter', OnEnter)
     button:SetScript('OnLeave', OnLeave)
     button:SetScript('OnDragStart', OnDragStart)

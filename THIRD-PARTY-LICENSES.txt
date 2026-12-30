@@ -114,3 +114,8 @@ SOFTWARE.
 ------------------------------------------------------------------------
 
 LibStub and ChatThrottleLib are in the public domain.
+
+------------------------------------------------------------------------
+
+LibDataBroker-1.1 by Tekkub
+https://github.com/tekkub/libdatabroker-1-1
