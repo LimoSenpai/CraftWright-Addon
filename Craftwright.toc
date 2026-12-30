@@ -43,6 +43,7 @@ Utils/Dialog.xml
 Utils/CraftScanImport.xml
 Utils/TimeSlice.lua
 Utils/Tooltip.lua
+Utils/ItemTooltip.lua
 Utils/WaitGroup.lua
 Utils/Comm.lua
 Utils/FStrings.lua
