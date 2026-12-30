@@ -628,12 +628,8 @@ function Craftwright.Settings:Refresh()
     if window and window:IsShown() then
         window:Refresh()
     end
-    -- LimoUI refreshes its page when its window is shown, so ask for just that.
-    if LimoUIWindow and LimoUIWindow:IsShown() then
-        local refresh = LimoUIWindow:GetScript('OnShow')
-        if refresh then
-            refresh(LimoUIWindow)
-        end
+    if LimoUI_Refresh then
+        LimoUI_Refresh() -- Does nothing if its window is closed
     end
 end
 
