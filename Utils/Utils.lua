@@ -1170,6 +1170,8 @@ function Craftwright.Utils.ChatHistoryTooltip:Show(name, anchor, order, header, 
 
     GameTooltip_AddBlankLineToTooltip(tooltip)
 
+    Craftwright.History:AddPastToTooltip(tooltip, order.customerName)
+
     if not response.greeting_sent then
         tooltip:AddLine(L('Proposed Greeting'), 1, 1, 1)
         local wc = ChatTypeInfo['WHISPER']

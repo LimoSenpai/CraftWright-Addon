@@ -1,5 +1,11 @@
 # CraftWright
 
+## Unreleased
+
+**New**
+
+- Regulars: point at an order or its alert to see what the customer ordered and tipped before.
+
 ## 1.2.0
 
 **New**

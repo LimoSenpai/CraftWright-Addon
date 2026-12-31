@@ -141,6 +141,31 @@ local function RecordListedOrders()
     end
 end
 
+-- What a customer ordered before: the entries where they answered or tipped, newest
+-- first, and the tips together. Their orders that are still listed are not "before".
+function History:GetPast(customer)
+    local listed = {}
+    for _, order in pairs(Craftwright.DB.listed_orders) do
+        if order.customerName == customer then
+            local response = Craftwright.OrderToResponse(order)
+            if response and response.history_id then
+                listed[response.history_id] = true
+            end
+        end
+    end
+
+    local past, tips = {}, 0
+    local entries = Entries()
+    for i = #entries, 1, -1 do
+        local entry = entries[i]
+        if entry.customer == customer and not listed[entry.id] and (entry.answered or entry.tip) then
+            table.insert(past, entry)
+            tips = tips + (entry.tip or 0)
+        end
+    end
+    return past, tips
+end
+
 function History:Delete(id)
     local index = FindIndex(id)
     if index then
@@ -230,6 +255,30 @@ local function CustomerName(entry)
     local name = Craftwright.NameAndRealmToName(entry.customer)
     local color = entry.class and RAID_CLASS_COLORS[entry.class]
     return color and color:WrapTextInColorCode(name) or name
+end
+
+-------------------------------------------------------------------------------
+-- Regulars
+-------------------------------------------------------------------------------
+
+local MAX_PAST_LINES = 3
+
+-- Adds what the customer ordered and tipped before to a tooltip, if anything.
+function History:AddPastToTooltip(tooltip, customer)
+    local past, tips = self:GetPast(customer)
+    if #past == 0 then
+        return
+    end
+
+    local title = tips > 0 and string.format(L('regular.title_tips'), #past, FormatGold(tips))
+        or string.format(L('regular.title'), #past)
+    tooltip:AddLine(title, 1, 0.82, 0)
+    for i = 1, math.min(#past, MAX_PAST_LINES) do
+        local entry = past[i]
+        local tip = entry.tip and FormatGold(entry.tip) .. '    ' or ''
+        tooltip:AddDoubleLine(ItemName(entry), tip .. FormatAge(entry), 1, 1, 1, 0.7, 0.7, 0.7)
+    end
+    GameTooltip_AddBlankLineToTooltip(tooltip)
 end
 
 -------------------------------------------------------------------------------
