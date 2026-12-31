@@ -178,6 +178,7 @@ Craftwright.CONST.DEFAULT_SETTINGS = {
     hide_addon_toggle_button = false,
     login_reminder = true,
     worth_learning_tab = true,
+    busy_times_tab = true,
     new_recipe_popup = true,
     permissive_matching = false,
     show_chat_orders_tab = true,

@@ -237,6 +237,15 @@ local function GetColumns()
             end,
         },
         {
+            type = 'switch',
+            key = 'busy_times_tab',
+            name = L('busy.tab.show'),
+            tooltip = L('busy.tab.show.tooltip'),
+            OnChange = function()
+                Craftwright.Views:UpdateTabs()
+            end,
+        },
+        {
             type = 'slider',
             key = 'show_button_height',
             name = L('Show button height'),
