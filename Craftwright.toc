@@ -1,6 +1,6 @@
 ## Interface: 120107
 ## Title: CraftWright
-## Version: 1.2.0
+## Version: 1.3.0
 ## Notes: Scans chat for potential work orders
 ## Author: Limo, based on CraftScan by Stevin
 ## Category: LimoUI Suit
@@ -73,6 +73,7 @@ Customer/RequestGraph.xml
 
 Customer/OrderPage.xml
 Overview/WorthLearning.lua
+Overview/BusyTimes.lua
 
 Settings/Settings.xml
 

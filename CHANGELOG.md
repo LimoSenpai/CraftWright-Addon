@@ -1,5 +1,12 @@
 # CraftWright
 
+## Unreleased
+
+**New**
+
+- Busy times: a new tab shows on which days and at which hours customers ask. The lighter a square, the more requests. It can be turned off in the options.
+- Regulars: point at an order or its alert to see what the customer ordered and tipped before.
+
 ## 1.2.0
 
 **New**
